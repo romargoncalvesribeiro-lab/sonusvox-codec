@@ -1,0 +1,5193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SONUSVOX BROADCAST PROFESSIONAL V5.4</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --panel:#222e3a;
+ --border:#415264;
+ --cyan:#50cfff;
+ --green:#28d17c;
+ --red:#e43c48;
+ --yellow:#edbc35;
+}
+body{
+ margin:0;
+ background:#0a1017;
+ color:#dce6ef;
+ font-family:Arial,Helvetica,sans-serif;
+ font-size:12px;
+}
+.app{
+ padding:10px;
+ max-width:2200px;
+ margin:auto;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:10px 15px;
+ background:linear-gradient(#1a2938,#101923);
+ border:1px solid var(--border);
+ border-radius:7px;
+}
+h1{
+ margin:0;color:var(--cyan);
+ font-size:23px;letter-spacing:4px;
+}
+.subtitle{
+ font-size:10px;
+ letter-spacing:1.8px;
+ color:#8fa8bf;
+}
+.toolbar{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+button,select{
+ border:1px solid #566779;
+ background:linear-gradient(#394958,#253240);
+ color:#e5edf5;
+ border-radius:4px;
+ font-weight:bold;
+ cursor:pointer;
+ font-size:10px;
+ padding:8px 5px;
+}
+button:hover{filter:brightness(1.2)}
+.clock{
+ font: bold 23px monospace;
+ letter-spacing:2px;
+ color:#aee4ff;
+ background:#070e16;
+ padding:8px 12px;
+ border:1px solid #40566b;
+ border-radius:5px;
+}
+.statusbar{
+ display:flex;
+ flex-wrap:wrap;
+ gap:18px;
+ background:#14202b;
+ border:1px solid #2c4052;
+ padding:9px 12px;
+ margin:8px 0;
+ border-radius:5px;
+ color:#9eb5ca;
+}
+.statusbar strong{color:white}
+.demo{color:#edbc35}
+.surface{overflow-x:auto}
+.console{
+ display:grid;
+ grid-template-columns:
+ repeat(8,minmax(76px,1fr))
+ minmax(145px,1.65fr);
+ gap:5px;
+ min-width:800px;
+}
+.channel{
+ min-width:0;
+ padding:7px 5px;
+ border:1px solid var(--border);
+ border-radius:6px;
+ background:linear-gradient(#2b3946,#1d2834);
+ box-shadow:inset 0 1px 1px #ffffff15;
+}
+.channel-head{
+ text-align:center;
+ color:var(--cyan);
+ font-size:10px;
+ font-weight:bold;
+ padding:3px;
+}
+.display{
+ background:#08131d;
+ border:1px solid #415c72;
+ border-radius:4px;
+ padding:4px;
+ margin:5px 0;
+}
+.display input{
+ width:100%;
+ border:0;
+ background:transparent;
+ color:#bde7ff;
+ text-align:center;
+ font-size:11px;
+ font-weight:bold;
+}
+.display .role{
+ color:#8aa4b9;
+ font-size:9px;
+ margin-top:4px;
+}
+.link{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:4px;
+ color:#8195a8;
+ font-size:9px;
+ padding:4px 0;
+}
+.dot{
+ width:8px;height:8px;
+ border-radius:50%;
+ background:#53606c;
+}
+.link.connected{color:var(--green)}
+.link.connected .dot{
+ background:var(--green);
+ box-shadow:0 0 8px var(--green);
+}
+.link .connection-quality{color:#92a9bf;white-space:nowrap}
+.link .connection-quality[data-quality="excellent"],
+.link .connection-quality[data-quality="good"]{color:var(--green)}
+.link .connection-quality[data-quality="poor"]{color:#ffd47a}
+.link .connection-quality[data-quality="lost"]{color:#ff8585}
+.gainbox{text-align:center;margin:4px 0}
+.gainbox label{
+ font-size:9px;
+ color:#92a9bf;
+}
+.knob{
+ display:block;
+ width:32px;height:32px;
+ border-radius:50%;
+ margin:5px auto;
+ padding:0;
+ background:conic-gradient(
+ #52606d,#9ba8b2,#475766,#9ba8b2,#52606d
+ );
+ border:2px solid #101820;
+ box-shadow:0 2px 5px #0009;
+ position:relative;
+}
+.knob:after{
+ content:"";
+ position:absolute;
+ width:3px;height:9px;
+ background:#f0f5fa;
+ top:3px;left:13px;
+}
+.gain{
+ width:90%;
+ height:12px;
+ accent-color:#50cfff;
+}
+.gain-value{
+ font-size:9px;color:#a8cce4;
+}
+.strip{
+ display:grid;
+ grid-template-columns:15px 1fr 19px;
+ gap:5px;
+ height:clamp(135px,25vh,260px);
+ margin:9px 0 5px;
+}
+.meter{
+ background:#080e15;
+ border:1px solid #435361;
+ padding:3px;
+ border-radius:3px;
+ display:flex;
+ flex-direction:column-reverse;
+ gap:2px;
+ min-height:0;
+}
+.led{
+ flex:1;
+ min-height:2px;
+ background:#34414a;
+ border-radius:1px;
+}
+.fader-wrap{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.fader-wrap:before{
+ content:"";
+ position:absolute;
+ width:5px;height:95%;
+ background:#070c11;
+ border:1px solid #465565;
+ border-radius:3px;
+}
+.fader{
+ appearance:none;
+ writing-mode:vertical-lr;
+ direction:rtl;
+ width:34px;
+ height:100%;
+ background:transparent;
+ position:relative;
+ cursor:pointer;
+}
+.fader::-webkit-slider-thumb{
+ appearance:none;
+ width:31px;height:22px;
+ border:1px solid #a9b6c0;
+ border-radius:3px;
+ background:linear-gradient(
+ #e9eef2 0%,#a3adb7 42%,
+ #303b46 46%,#303b46 54%,
+ #c9d1d8 58%,#8795a0 100%
+ );
+ box-shadow:0 3px 5px #000a;
+}
+.scale{
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ font-size:8px;color:#93a8bb;
+ padding:3px 0;
+}
+.level{
+ text-align:center;
+ font:11px monospace;
+ color:var(--cyan);
+ margin:7px 0;
+}
+.buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:4px;
+}
+.buttons button{min-width:0;padding:7px 2px}
+.wide{grid-column:1/-1}
+.onair{
+ width:100%;
+ min-height:33px;
+ margin-top:5px;
+ font-size:12px;
+ letter-spacing:1px;
+}
+.active.red{
+ background:linear-gradient(#e94450,#a9212c);
+ border-color:#ff7e85;
+ color:white;
+ box-shadow:0 0 9px #e43c4855;
+}
+.active.yellow{
+ background:linear-gradient(#d6ad30,#937319);
+ color:#fff;
+ border-color:#edcc64;
+}
+.active.blue{
+ background:linear-gradient(#209cd6,#125b85);
+ color:white;
+}
+.active.green{
+ background:linear-gradient(#25af68,#11713e);
+ color:white;
+}
+.master{
+ background:linear-gradient(#364452,#202a35);
+ border-color:#697b8d;
+}
+.master .channel-head{
+ color:#f0ca79;font-size:13px;
+}
+.master-display{
+ text-align:center;
+ color:#9db5c9;
+ background:#0a131d;
+ border-radius:4px;
+ padding:8px 4px;
+}
+.master-strip{
+ display:grid;
+ grid-template-columns:1fr 1fr 1.3fr 20px;
+ gap:5px;
+ height:clamp(160px,29vh,300px);
+ margin:12px 6px 8px;
+}
+.master-labels{
+ display:grid;
+ grid-template-columns:1fr 1fr 1.3fr 20px;
+ gap:5px;
+ text-align:center;
+ color:#a9bacb;
+ font-size:9px;
+ margin:0 6px;
+}
+.master .fader::-webkit-slider-thumb{
+ background:linear-gradient(
+ #f9da9c,#bd9752 43%,
+ #3c2e18 47%,#3c2e18 53%,
+ #e5c178 57%,#a8803d
+ );
+}
+.master-status{
+ text-align:center;
+ padding:6px;
+ margin:6px 0;
+ background:#111d27;
+ border-radius:4px;
+ color:#91a7bb;
+}
+.master-status.live{
+ background:#942b33;
+ color:#fff;
+ font-weight:bold;
+}
+.cut{
+ background:linear-gradient(#ad343c,#6b1b23);
+ color:#fff;
+ width:100%;
+ margin-top:5px;
+}
+.board{
+ margin-top:8px;
+ padding:8px;
+ border:1px solid var(--border);
+ border-radius:6px;
+ background:#16222e;
+}
+.board-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:7px;
+ color:#b4c7d8;
+ font-size:11px;
+ font-weight:bold;
+}
+.pads{
+ display:grid;
+ grid-template-columns:repeat(8,1fr);
+ gap:6px;
+}
+.pad{
+ min-height:42px;
+ background:linear-gradient(#2e6588,#1a405b);
+ font-size:10px;
+}
+.pad.gold{background:linear-gradient(#94702c,#624c22)}
+.pad.red{background:linear-gradient(#9c414a,#64262d)}
+.pad.green{background:linear-gradient(#278257,#195438)}
+.pad.selected{
+ outline:2px solid #f0d18b;
+}
+footer{
+ text-align:center;
+ color:#8096aa;
+ font-size:9px;
+ padding:7px 0 0;
+}
+@media(max-width:850px){
+ .pads{grid-template-columns:repeat(4,1fr)}
+ header{flex-wrap:wrap}
+}
+
+/* VOXLINE BROADCAST PROFESSIONAL V5.3 */
+
+.strip,
+.master-strip {
+    grid-template-rows: minmax(0, 1fr);
+    height: clamp(140px, 27vh, 245px);
+    min-height: 0;
+}
+
+.meter,
+.fader-wrap,
+.scale {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.fader {
+    min-height: 0;
+    max-height: 100%;
+    margin: 0;
+}
+
+.led {
+    min-height: 0;
+    flex: 1 1 0;
+}
+
+.channel {
+    overflow: hidden;
+}
+
+.master-strip {
+    margin-top: 38px;
+}
+
+.master .meter {
+    width: 100%;
+}
+
+.surface {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.channel-head {
+    padding: 5px;
+    font-size: 11px;
+}
+
+.buttons button {
+    min-height: 28px;
+}
+
+.onair {
+    min-height: 36px;
+}
+
+.fader::-webkit-slider-thumb {
+    width: 34px;
+    height: 24px;
+}
+
+
+</style>
+
+<style id="voxline-v4-style">
+
+.strip {
+ grid-template-columns:21px minmax(34px,1fr) 18px;
+ gap:4px;
+ height:clamp(125px,25vh,240px);
+}
+
+.meter {
+ padding:3px;
+ border-color:#526273;
+ box-shadow:inset 0 0 8px #000;
+}
+
+.fader::-webkit-slider-thumb {
+ width:38px;
+ height:27px;
+ border-radius:3px;
+ box-shadow:0 3px 5px #000b;
+}
+
+.fader-wrap {
+ min-width:0;
+}
+
+.gainbox {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:3px;
+}
+
+.rotary {
+ text-align:center;
+ min-width:0;
+}
+
+.rotary label {
+ display:block;
+ font-size:9px;
+ color:#a3bbce;
+}
+
+.rotary .knob {
+ width:34px;
+ height:34px;
+ cursor:ns-resize;
+ touch-action:none;
+ outline-offset:3px;
+}
+
+.rotary .knob:after {
+ left:14px;
+}
+
+.rotary input {
+ width:90%;
+ height:9px;
+ margin:2px 0;
+ accent-color:#50cfff;
+}
+
+.rotary-value {
+ font:9px monospace;
+ color:#b6d9ef;
+}
+
+.processing {
+ width:100%;
+ margin:3px 0;
+ padding:5px 2px;
+ color:#a5d8f4;
+ background:#142635;
+}
+
+.onair {
+ font-size:12px;
+ border-width:2px;
+}
+
+.onair.active {
+ box-shadow:0 0 12px #ef334455;
+}
+
+#processing-panel {
+ width:min(440px,95vw);
+ color:#e0eaf4;
+ border:1px solid #56728b;
+ background:#172431;
+ border-radius:10px;
+ padding:20px;
+ box-shadow:0 12px 60px #0009;
+}
+
+#processing-panel::backdrop {
+ background:#000a;
+}
+
+#processing-panel h2 {
+ color:#50cfff;
+ font-size:18px;
+ margin-top:0;
+}
+
+.processor-section {
+ background:#101a24;
+ border:1px solid #344b60;
+ border-radius:6px;
+ padding:12px;
+ margin:10px 0;
+}
+
+.processor-section h3 {
+ color:#a9cce4;
+ font-size:12px;
+ margin:0 0 12px;
+}
+
+.processor-row {
+ display:grid;
+ grid-template-columns:85px 1fr 65px;
+ align-items:center;
+ gap:8px;
+ margin:12px 0;
+}
+
+.processor-row input {
+ width:100%;
+ accent-color:#50cfff;
+}
+
+.processor-row output {
+ color:#50cfff;
+ text-align:right;
+ font:11px monospace;
+}
+
+.processor-actions {
+ display:flex;
+ gap:8px;
+}
+
+.processor-actions button {
+ flex:1;
+ padding:12px;
+}
+
+.processor-note {
+ color:#e8bc65;
+ font-size:10px;
+}
+
+</style>
+
+
+<style id="voxline-board-style">
+
+.board-actions {
+ display:flex;
+ gap:6px;
+ align-items:center;
+ flex-wrap:wrap;
+ margin-bottom:8px;
+}
+
+.board-actions button {
+ padding:7px 12px;
+}
+
+.board-stop {
+ background:linear-gradient(#ba3945,#831d29);
+ color:white;
+}
+
+.pad {
+ position:relative;
+ min-height:50px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+}
+
+.pad.playing {
+ outline:2px solid #53ff98;
+ box-shadow:0 0 12px #22c55e66;
+ background:linear-gradient(#278b55,#175335);
+}
+
+.pad-name {
+ font-size:11px;
+ max-width:100%;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.pad-time {
+ font:10px monospace;
+ color:#d0e3f1;
+}
+
+.pad-key {
+ font-size:8px;
+ color:#9db8cd;
+}
+
+#board-config {
+ width:min(440px,95vw);
+ background:#172431;
+ color:#e1edf6;
+ border:1px solid #56728b;
+ border-radius:10px;
+ padding:20px;
+}
+
+#board-config::backdrop {
+ background:#000a;
+}
+
+#board-config h2 {
+ color:#50cfff;
+ font-size:18px;
+}
+
+.board-field {
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ margin:15px 0;
+}
+
+.board-field input,
+.board-field select {
+ background:#0c1722;
+ color:#e5edf5;
+ border:1px solid #405b70;
+ padding:8px;
+ border-radius:4px;
+}
+
+.board-field input[type=range] {
+ accent-color:#50cfff;
+}
+
+</style>
+
+<style id="voxline-cart-style">
+
+.console {
+ grid-template-columns:
+ repeat(8,minmax(76px,1fr))
+ minmax(85px,1fr)
+ minmax(145px,1.55fr);
+ min-width:920px;
+}
+
+.cart-channel {
+ background:linear-gradient(#244957,#172d38);
+ border-color:#438ba6;
+}
+
+.cart-channel .channel-head {
+ color:#6ee0ff;
+ font-size:12px;
+}
+
+.cart-channel .fader::-webkit-slider-thumb {
+ background:linear-gradient(
+ #a4e4f5,#4ba9cb 42%,
+ #153c50 46%,#153c50 54%,
+ #83d4ed 58%,#367a98
+ );
+}
+
+.cart-source {
+ text-align:center;
+ background:#0b1b24;
+ border:1px solid #365a6d;
+ border-radius:4px;
+ padding:7px 3px;
+ margin:5px 0;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ color:#a3dff5;
+ font-size:10px;
+}
+
+.cart-info {
+ text-align:center;
+ color:#8fb6c7;
+ padding:6px 2px;
+ font-size:9px;
+}
+
+.cart-db {
+ text-align:center;
+ color:#70e0ff;
+ font:10px monospace;
+ padding:4px;
+}
+
+.cart-spacer {
+ height:52px;
+}
+
+.cart-channel .strip {
+ margin-top:9px;
+}
+
+</style>
+
+<style id="voxline-master-cut-fix">
+
+.cut.cut-active {
+ background:#b91c1c !important;
+ color:#ffffff !important;
+ border-color:#ff6060 !important;
+ box-shadow:0 0 12px #ff303080;
+}
+
+</style>
+
+<style id="voxline-pfl-style">
+
+.cart-pfl.pfl-active {
+ background:#d8ac25 !important;
+ color:#121212 !important;
+ border-color:#ffe477 !important;
+ box-shadow:0 0 9px #ffd44a80;
+}
+
+#pfl-volume {
+ accent-color:#dfb83e;
+}
+
+#pfl-status {
+ font-size:9px;
+ padding:3px 0;
+}
+
+</style>
+
+<style id="sonusvox-simple-controls">
+.processing {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+</style>
+
+
+<style id="sonusvox-commercial-layout">
+.console {
+ grid-template-columns:
+  repeat(var(--external-channels,4),minmax(0,1fr))
+  minmax(0,1fr) minmax(0,1.3fr);
+ min-width:0;
+ gap:8px;
+}
+
+.console > [hidden] {
+ display:none;
+}
+
+.console > .channel {
+ padding-inline:8px;
+}
+
+.console .strip {
+ grid-template-columns:clamp(23px,3vw,34px) minmax(0,1fr) 21px;
+ gap:5px;
+}
+
+.console .master-strip,
+.console .master-labels {
+ grid-template-columns:1fr 1fr minmax(48px,1.5fr) 20px;
+ margin-inline:0;
+}
+
+.console .fader {
+ width:min(100%,68px);
+ touch-action:none;
+}
+
+.console .fader::-webkit-slider-thumb {
+ width:48px;
+ height:30px;
+}
+
+.console .fader::-moz-range-thumb {
+ width:46px;
+ height:28px;
+ border:1px solid #a9b6c0;
+ border-radius:3px;
+ background:linear-gradient(#e9eef2,#a3adb7 42%,#303b46 50%,#8795a0);
+ box-shadow:0 3px 5px #000b;
+}
+
+.console .cart-fader::-moz-range-thumb {
+ background:linear-gradient(#a4e4f5,#4ba9cb 42%,#153c50 50%,#367a98);
+}
+
+.console .master-fader::-moz-range-thumb {
+ background:linear-gradient(#f9da9c,#bd9752 43%,#3c2e18 50%,#a8803d);
+}
+
+.console :is(.buttons button,.onair,.cut) {
+ min-height:44px;
+ font-size:11px;
+ padding-block:4px;
+}
+
+#rx-diagnostic:not(.visible) {
+ display:none;
+}
+
+@media (min-width:740px) and (max-height:740px) and (orientation:landscape) {
+ .app {
+  --compact-gap:clamp(4px,1vh,6px);
+  --strip-min:clamp(60px,calc(30vh - 86px),108px);
+  --strip-min:clamp(60px,calc(30dvh - 86px),108px);
+  min-height:100vh;
+  min-height:100dvh;
+  display:grid;
+  grid-template-rows:auto auto 1fr auto auto;
+  gap:var(--compact-gap);
+  padding:var(--compact-gap);
+ }
+
+ header {
+  padding:4px 10px;
+ }
+
+ .statusbar {
+  margin:0;
+  padding:5px 8px;
+  gap:6px 12px;
+ }
+
+ .surface {
+  display:flex;
+  flex-direction:column;
+  overflow:visible;
+ }
+
+ .console {
+  flex:1;
+  gap:6px;
+ }
+
+ .console > .channel {
+  display:flex;
+  flex-direction:column;
+  padding:4px 6px;
+  overflow:visible;
+ }
+
+ .console > [hidden],
+ .console :is(.processing,.cart-spacer) {
+  display:none;
+ }
+
+ .console .channel-head {
+  padding:2px;
+ }
+
+ .console .display {
+  margin:2px 0;
+  padding:2px 3px;
+ }
+
+ .console .display .role {
+  margin-top:1px;
+ }
+
+ .console .link {
+  padding:2px 0;
+ }
+
+ .console .gainbox {
+  margin:2px 0;
+ }
+
+ .console .rotary {
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr);
+  grid-template-rows:repeat(3,auto);
+  align-items:center;
+  column-gap:2px;
+ }
+
+ .console .rotary .knob {
+  grid-area:1 / 1 / span 3;
+  width:30px;
+  height:30px;
+  margin:0;
+ }
+
+ .console .rotary .knob:after {
+  left:11px;
+ }
+
+ .console .rotary input {
+  width:100%;
+  margin:1px 0;
+ }
+
+ .console :is(.strip,.master-strip) {
+  flex:1 0 var(--strip-min);
+  min-height:var(--strip-min);
+  height:auto;
+  margin-block:3px;
+ }
+
+ .console :is(.meter,.fader-wrap,.scale) {
+  height:auto;
+ }
+
+ .console .meter {
+  gap:1px;
+  padding:2px;
+ }
+
+ .console .level {
+  margin:3px 0;
+ }
+
+ .console :is(.onair,.cut) {
+  margin-top:4px;
+ }
+
+ .board {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:4px 10px;
+  margin:0;
+  padding:4px 6px;
+ }
+
+ :is(.board-head,.board-actions) {
+  margin:0;
+  gap:4px 8px;
+ }
+
+ .pads {
+  grid-column:1 / -1;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:4px;
+ }
+
+ .pad {
+  min-width:0;
+  min-height:44px;
+  padding:3px;
+  gap:1px;
+ }
+
+ footer {
+  padding:0;
+ }
+}
+@media (min-width:740px) and (max-height:620px) and (orientation:landscape) {
+ .app {
+  --control-height:clamp(32px,calc(15vh - 40px),44px);
+  --control-height:clamp(32px,calc(15dvh - 40px),44px);
+ }
+
+ header {
+  padding:2px 6px;
+ }
+
+ .clock {
+  font-size:clamp(17px,3.8vh,23px);
+  padding:3px 6px;
+ }
+
+ .statusbar {
+  padding:3px 6px;
+ }
+
+ .console > .channel {
+  padding:3px 5px;
+ }
+
+ .console .display {
+  margin:1px 0;
+  padding:1px 3px;
+ }
+
+ .console .display .role {
+  margin-top:0;
+ }
+
+ .console :is(.link,.level,.gainbox) {
+  margin-block:1px;
+ }
+
+ .console .link {
+  padding:1px 0;
+ }
+
+ .console .buttons {
+  row-gap:2px;
+ }
+
+ .console :is(.buttons button,.onair,.cut) {
+  min-height:var(--control-height);
+ }
+
+ .console :is(.onair,.cut) {
+  margin-top:2px;
+ }
+
+ .console .cart-source,
+ .console .master-status {
+  margin:2px 0;
+  padding:3px 2px;
+ }
+
+ .console .master-display {
+  padding:3px 2px;
+ }
+
+ .board {
+  gap:2px 8px;
+  padding:2px 5px;
+ }
+
+ .board-actions button {
+  padding-block:4px;
+ }
+
+ .pad {
+  min-height:clamp(38px,calc(10vh - 10px),44px);
+ }
+}
+</style>
+
+<script src="vendor/livekit-client-2.25.0.umd.js"></script>
+
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div>
+  <h1>SONUSVOX</h1>
+  <div class="subtitle" id="console-subtitle">BROADCAST PRO | DIGITAL CONSOLE</div>
+ </div>
+ <div class="toolbar">
+  <select id="mode" aria-label="Modo operacional">
+   <option value="sports" selected>ESPORTES</option>
+   <option value="codec">EXTERNAS</option>
+  </select>
+  <button id="fullscreen">TELA CHEIA</button>
+  <button id="rx-diagnostic-toggle" aria-controls="rx-diagnostic" aria-expanded="false">DIAGNÓSTICO</button>
+  <div class="clock" id="clock">00:00:00</div>
+ </div>
+</header>
+
+<div class="statusbar">
+ <span class="demo" id="console-environment">LIVEKIT</span>
+ <span>LINKS: <strong id="links">0/4</strong></span>
+ <span>NO AR: <strong id="aircount">0</strong></span>
+ <span>PFL: <strong id="pflcount">0</strong></span>
+ <span>RETORNOS: <strong id="retcount">0</strong></span>
+ <span>48 kHz</span>
+ <span id="engine-status" role="status">ENGINE: DESCONECTADO</span>
+</div>
+
+<div class="surface">
+ <div class="console" id="console"></div>
+</div>
+
+<section class="board">
+ <div class="board-head">
+  <span>BOTOEIRA OPERACIONAL</span>
+  <span id="padstatus">SEM ÁUDIO CARREGADO</span>
+ </div>
+ <div class="pads" id="pads"></div>
+</section>
+
+<footer>
+ SONUSVOX BROADCAST PROFESSIONAL V5.4 |
+ PROTÓTIPO OPERACIONAL
+</footer>
+</div>
+
+<script>
+const mixer=document.getElementById("console");
+const consoleMode=document.getElementById("mode");
+// As chaves mantêm a compatibilidade com os bancos de áudio da cartucheira.
+const externalChannelsByMode={sports:4,codec:2};
+let visibleChannelCount=externalChannelsByMode.sports;
+let hasRemoteAudioOnAir=()=>false;
+
+function resetHiddenChannel(channel){
+ channel.querySelector(".link").classList.remove("connected");
+ channel.querySelector(".link-text").textContent="OFFLINE";
+ channel.querySelector(".connect").textContent=
+  channel.dataset.realAudio==="true"?"CONECTAR LIVEKIT":"SIMULAR LINK";
+ channel.querySelector(".talk").textContent="TALK";
+ channel.querySelectorAll(".buttons button,.onair").forEach(button=>{
+  button.classList.remove("active","red","yellow","blue","green");
+  button.setAttribute("aria-pressed","false");
+ });
+}
+
+function applyCommercialLayout(){
+ visibleChannelCount=externalChannelsByMode[consoleMode.value]??externalChannelsByMode.sports;
+ mixer.style.setProperty("--external-channels",visibleChannelCount);
+ mixer.querySelectorAll(".remote").forEach((channel,index)=>{
+  const hidden=index>=visibleChannelCount;
+  if(hidden)resetHiddenChannel(channel);
+  channel.hidden=hidden;
+  channel.inert=hidden;
+ });
+ document.dispatchEvent(new Event("commerciallayoutchange"));
+}
+
+function meter(el,n=26){
+ for(let i=0;i<n;i++){
+  const led=document.createElement("div");
+  led.className="led";
+  el.appendChild(led);
+ }
+}
+
+function paint(el,level){
+ const leds=[...el.children];
+ leds.forEach((led,i)=>{
+  const ratio=i/leds.length;
+  led.style.background=i<level?
+   (ratio>.88?"#ef4450":
+    ratio>.7?"#e8bb36":"#29d177"):
+   "#34414a";
+ });
+}
+
+function toggle(button,color){
+ button.addEventListener("click",()=>{
+  if(button.closest(".remote")?.hidden)return;
+  const active=button.classList.toggle("active");
+  button.classList.toggle(color,active);
+  button.setAttribute("aria-pressed",active);
+ });
+}
+
+const scale=`
+ <div class="scale">
+ <span>+6</span><span>0</span>
+ <span>-10</span><span>-20</span>
+ <span>-40</span><span>-60</span>
+ </div>`;
+
+function db(value){
+ if(Number(value)===0)return "-∞ dB";
+ return (20*Math.log10(Number(value)/80))
+ .toFixed(1)+" dB";
+}
+
+for(let i=1;i<=8;i++){
+ const ch=document.createElement("div");
+ ch.className="channel remote";
+
+ ch.innerHTML=`
+ <div class="channel-head">
+ CH ${String(i).padStart(2,"0")}
+ </div>
+
+ <div class="display">
+  <input class="name" value="REPÓRTER ${i}"
+   aria-label="Nome do canal ${i}">
+  <input class="role" value="EXTERNA"
+   aria-label="Função do canal ${i}">
+ </div>
+
+ <div class="link">
+  <span class="dot"></span>
+  <span class="link-text">OFFLINE</span>
+ </div>
+
+ <div class="gainbox">
+  <label>GAIN</label>
+  <div class="knob"></div>
+  <input class="gain" type="range"
+   min="-12" max="12" value="0"
+   aria-label="Ganho canal ${i}">
+  <div class="gain-value">0 dB</div>
+ </div>
+
+ <div class="strip">
+  <div class="meter main-meter"></div>
+  <div class="fader-wrap">
+   <input class="fader" type="range"
+    min="0" max="100" value="80"
+    aria-label="Volume canal ${i}">
+  </div>
+  ${scale}
+ </div>
+
+ <div class="level">0.0 dB</div>
+
+ <div class="buttons">
+  <button class="mute">MUTE</button>
+  <button class="pfl">PFL</button>
+  <button class="ret">RET</button>
+  <button class="talk">TALK</button>
+  <button class="connect wide">${i<=4?"CONECTAR LIVEKIT":"SIMULAR LINK"}</button>
+ </div>
+
+ <button class="onair">NO AR</button>
+ `;
+
+ mixer.appendChild(ch);
+ meter(ch.querySelector(".main-meter"));
+
+ ch.querySelector(".fader").oninput=e=>{
+  ch.querySelector(".level").textContent=db(e.target.value);
+ };
+
+ ch.querySelector(".gain").oninput=e=>{
+  const v=Number(e.target.value);
+  ch.querySelector(".gain-value").textContent=v+" dB";
+  ch.querySelector(".knob").style.transform=
+   "rotate("+(v*10)+"deg)";
+ };
+
+ toggle(ch.querySelector(".mute"),"red");
+ if(i>4)toggle(ch.querySelector(".pfl"),"yellow");
+ if(i>4)toggle(ch.querySelector(".ret"),"blue");
+ if(i>4)toggle(ch.querySelector(".talk"),"green");
+ toggle(ch.querySelector(".onair"),"red");
+
+ ch.querySelector(".connect").onclick=()=>{
+  if(ch.hidden)return;
+  const link=ch.querySelector(".link");
+  const active=link.classList.toggle("connected");
+  ch.querySelector(".link-text").textContent=
+   active?"LINK DEMO":"OFFLINE";
+
+  ch.querySelector(".connect").textContent=
+   active?"DESCONECTAR":"SIMULAR LINK";
+
+  if(!active){
+   ch.querySelector(".onair")
+    .classList.remove("active","red");
+  }
+ };
+}
+
+const master=document.createElement("div");
+master.className="channel master";
+
+master.innerHTML=`
+ <div class="channel-head">MASTER</div>
+ <div class="master-display">PROGRAMA ESTÉREO</div>
+ <div class="master-status">STANDBY</div>
+
+ <div class="master-strip">
+  <div class="meter left"></div>
+  <div class="meter right"></div>
+  <div class="fader-wrap">
+   <input class="fader master-fader"
+    type="range" min="0" max="100" value="80"
+    aria-label="Volume master">
+  </div>
+  ${scale}
+ </div>
+
+ <div class="master-labels">
+  <span>L</span><span>R</span>
+  <span>PGM</span><span></span>
+ </div>
+
+ <div class="level master-level">0.0 dB</div>
+
+ <div class="buttons">
+  <button class="output active green wide">
+   SAÍDA ATIVA
+  </button>
+  <button class="monitor">MONITOR</button>
+  <button class="rec" title="Gravação demonstrativa" aria-label="Gravação demonstrativa">REC DEMO</button>
+ </div>
+
+ <button class="cut">CORTE GERAL</button>
+`;
+
+mixer.appendChild(master);
+
+meter(master.querySelector(".left"),30);
+meter(master.querySelector(".right"),30);
+
+master.querySelector(".master-fader").oninput=e=>{
+ master.querySelector(".master-level").textContent=
+ db(e.target.value);
+};
+
+toggle(master.querySelector(".output"),"green");
+toggle(master.querySelector(".monitor"),"yellow");
+toggle(master.querySelector(".rec"),"red");
+
+const masterCut=master.querySelector(".cut");
+
+masterCut.setAttribute("aria-pressed","false");
+
+masterCut.onclick=()=>{
+
+ const cortado=masterCut.classList.toggle("cut-active");
+
+ masterCut.setAttribute(
+  "aria-pressed",String(cortado)
+ );
+
+};
+
+const presets={
+ codec:[
+ ["ABERTURA",""],["VINHETA",""],
+ ["COMERCIAL","gold"],["URGENTE","red"],
+ ["REPORTAGEM","green"],["CHAMADA",""],
+ ["TRILHA","gold"],["ENCERRAR","red"]
+ ],
+ sports:[
+ ["ABERTURA",""],["GOL","green"],
+ ["TORCIDA","green"],["PLACAR",""],
+ ["PATROCÍNIO","gold"],["INTERVALO","gold"],
+ ["VINHETA",""],["ENCERRAR","red"]
+ ]
+};
+
+function pads(){
+ const mode=document.getElementById("mode").value;
+ const area=document.getElementById("pads");
+ area.replaceChildren();
+
+ document.getElementById("padstatus").textContent=
+ "SEM ÁUDIO CARREGADO";
+
+ presets[mode].forEach(([name,color])=>{
+  const b=document.createElement("button");
+  b.className="pad "+color;
+  b.textContent=name;
+
+  b.onclick=()=>{
+   area.querySelectorAll(".pad").forEach(
+    p=>p.classList.remove("selected")
+   );
+   b.classList.add("selected");
+   document.getElementById("padstatus").textContent=
+    name+" | SEM ÁUDIO CONFIGURADO";
+  };
+
+  area.appendChild(b);
+ });
+}
+
+consoleMode.addEventListener("change",applyCommercialLayout);
+consoleMode.onchange=pads;
+applyCommercialLayout();
+pads();
+
+document.getElementById("fullscreen").onclick=async()=>{
+ try{
+  if(!document.fullscreenElement)
+   await document.documentElement.requestFullscreen();
+  else
+   await document.exitFullscreen();
+ }catch(e){
+  alert("Tela cheia indisponível.");
+ }
+};
+
+function clock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleTimeString("pt-BR");
+}
+clock();
+setInterval(clock,1000);
+
+setInterval(()=>{
+ let links=0,air=0,pfl=0,ret=0,sum=0;
+
+ document.querySelectorAll(".remote").forEach(ch=>{
+  if(ch.hidden)return;
+  const connected=ch.querySelector(".link")
+   .classList.contains("connected");
+  const on=ch.querySelector(".onair")
+   .classList.contains("active");
+  const mute=ch.querySelector(".mute")
+   .classList.contains("active");
+
+  if(connected)links++;
+  if(connected&&ch.querySelector(".pfl")
+   .classList.contains("active"))pfl++;
+  if(connected&&ch.querySelector(".ret")
+   .classList.contains("active"))ret++;
+
+  const input=0;
+  const gain=Number(ch.querySelector(".gain").value);
+  const signal=input*Math.pow(10,gain/20);
+
+  if(ch.dataset.realAudio!=="true"){
+   paint(ch.querySelector(".main-meter"),
+    Math.min(26,Math.round(signal*26)));
+  }
+
+  if(connected&&on&&!mute){
+   air++;
+   sum+=signal*Number(ch.querySelector(".fader").value)/80;
+  }
+ });
+
+ const output=master.querySelector(".output")
+ .classList.contains("active");
+
+ const volume=Number(
+ master.querySelector(".master-fader").value)/80;
+
+ const level=output?
+ Math.min(30,Math.round(sum*volume*22)):0;
+
+ // Medidores MASTER controlados pelo motor real.
+
+ const status=master.querySelector(".master-status");
+ const live=output&&air>0&&volume>0;
+
+ // Estado MASTER controlado pelo motor real.
+
+ document.getElementById("links").textContent=links+"/"+visibleChannelCount;
+ document.getElementById("aircount").textContent=air;
+ document.getElementById("pflcount").textContent=pfl;
+ document.getElementById("retcount").textContent=ret;
+
+ master.querySelector(".output").textContent=
+ output?"SAÍDA ATIVA":"SAÍDA DESLIGADA";
+
+},140);
+</script>
+
+<script id="voxline-v4-script">
+
+const v4Channels = [...document.querySelectorAll(".remote")];
+
+const defaults = {
+ low:0,
+ mid:0,
+ high:0,
+ threshold:-18,
+ ratio:3,
+ limiter:-1,
+ compressor:false,
+ limitEnabled:false,
+ gain:0,
+ returnVolume:70
+};
+
+let v4Settings = v4Channels.map(()=>({...defaults}));
+
+try {
+ const saved=JSON.parse(
+  localStorage.getItem("voxline_v4_processing") || "null"
+ );
+ if(Array.isArray(saved)){
+  v4Settings=v4Settings.map(
+   (item,i)=>({...item,...(saved[i]||{})})
+  );
+ }
+}catch(e){}
+
+function saveV4(){
+ try{
+  localStorage.setItem(
+   "voxline_v4_processing",
+   JSON.stringify(v4Settings)
+  );
+  return true;
+ }catch(e){return false;}
+}
+
+const dialog=document.createElement("dialog");
+dialog.id="processing-panel";
+
+dialog.innerHTML=`
+ <h2 id="processor-title">PROCESSAMENTO</h2>
+ <div class="processor-note">
+  OS AJUSTES DESTE PAINEL NÃO ALTERAM O ÁUDIO
+ </div>
+
+ <div class="processor-section">
+  <h3>EQUALIZADOR DE TRÊS BANDAS</h3>
+  <div id="eq-controls"></div>
+ </div>
+
+ <div class="processor-section">
+  <h3>COMPRESSOR</h3>
+  <label>
+   <input type="checkbox" id="comp-enable">
+   Ativar compressor
+  </label>
+  <div id="comp-controls"></div>
+ </div>
+
+ <div class="processor-section">
+  <h3>LIMITADOR</h3>
+  <label>
+   <input type="checkbox" id="limit-enable">
+   Ativar limitador
+  </label>
+  <div id="limit-controls"></div>
+ </div>
+
+ <div class="processor-actions">
+  <button id="processor-reset">RESETAR</button>
+  <button id="processor-save" class="active green">
+   SALVAR
+  </button>
+  <button id="processor-close">FECHAR</button>
+ </div>
+`;
+
+document.body.appendChild(dialog);
+
+let selectedChannel=0;
+
+function parameter(container,key,label,min,max,step,unit){
+ const row=document.createElement("div");
+ row.className="processor-row";
+
+ row.innerHTML=`
+  <label for="param-${key}">${label}</label>
+  <input id="param-${key}" type="range"
+   min="${min}" max="${max}" step="${step}">
+  <output></output>
+ `;
+
+ const input=row.querySelector("input");
+ const output=row.querySelector("output");
+
+ input.value=v4Settings[selectedChannel][key];
+ output.textContent=input.value+" "+unit;
+
+ input.oninput=()=>{
+  v4Settings[selectedChannel][key]=Number(input.value);
+  output.textContent=input.value+" "+unit;
+ };
+
+ container.appendChild(row);
+}
+
+function renderProcessor(){
+ const state=v4Settings[selectedChannel];
+
+ const eq=document.getElementById("eq-controls");
+ const comp=document.getElementById("comp-controls");
+ const limit=document.getElementById("limit-controls");
+
+ eq.replaceChildren();
+ comp.replaceChildren();
+ limit.replaceChildren();
+
+ parameter(eq,"low","GRAVES",-12,12,1,"dB");
+ parameter(eq,"mid","MÉDIOS",-12,12,1,"dB");
+ parameter(eq,"high","AGUDOS",-12,12,1,"dB");
+
+ parameter(comp,"threshold","THRESHOLD",-48,0,1,"dB");
+ parameter(comp,"ratio","RATIO",1,10,.5,":1");
+
+ parameter(limit,"limiter","CEILING",-12,0,.5,"dB");
+
+ document.getElementById("comp-enable").checked=
+  state.compressor;
+
+ document.getElementById("limit-enable").checked=
+  state.limitEnabled;
+}
+
+document.getElementById("comp-enable").onchange=e=>{
+ v4Settings[selectedChannel].compressor=e.target.checked;
+};
+
+document.getElementById("limit-enable").onchange=e=>{
+ v4Settings[selectedChannel].limitEnabled=e.target.checked;
+};
+
+document.getElementById("processor-reset").onclick=()=>{
+ const state=v4Settings[selectedChannel];
+
+ Object.assign(state,{
+  low:0,mid:0,high:0,
+  threshold:-18,ratio:3,limiter:-1,
+  compressor:false,limitEnabled:false
+ });
+
+ renderProcessor();
+};
+
+document.getElementById("processor-save").onclick=()=>{
+ if(saveV4()) dialog.close();
+ else alert("Não foi possível salvar os ajustes.");
+};
+
+document.getElementById("processor-close").onclick=()=>{
+ dialog.close();
+};
+
+function rotary(container,input,knob,output,callback){
+
+ function update(){
+  const min=Number(input.min);
+  const max=Number(input.max);
+  const value=Number(input.value);
+
+  const angle=-135+270*(value-min)/(max-min);
+  knob.style.transform="rotate("+angle+"deg)";
+
+  output.textContent=callback(value);
+ }
+
+ input.addEventListener("input",update);
+
+ knob.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+
+  knob.setPointerCapture(e.pointerId);
+
+  const startY=e.clientY;
+  const initial=Number(input.value);
+
+  knob.onpointermove=ev=>{
+   const range=Number(input.max)-Number(input.min);
+   const value=initial+(startY-ev.clientY)*range/120;
+
+   input.value=Math.max(
+    Number(input.min),
+    Math.min(Number(input.max),Math.round(value))
+   );
+
+   input.dispatchEvent(new Event("input"));
+  };
+
+  const finish=()=>{
+   knob.onpointermove=null;
+   saveV4();
+  };
+
+  knob.onpointerup=finish;
+  knob.onpointercancel=finish;
+  knob.onlostpointercapture=finish;
+ });
+
+ input.addEventListener("change",saveV4);
+ update();
+}
+
+v4Channels.forEach((ch,i)=>{
+
+ const box=ch.querySelector(".gainbox");
+ const gain=ch.querySelector(".gain");
+
+ box.replaceChildren();
+
+ const gainBlock=document.createElement("div");
+ gainBlock.className="rotary";
+ gainBlock.innerHTML=`
+  <label>GAIN</label>
+  <div class="knob"></div>
+  <div class="rotary-value"></div>
+ `;
+
+ gain.value=v4Settings[i].gain;
+ gain.oninput=null;
+
+ gainBlock.insertBefore(
+  gain,gainBlock.querySelector(".rotary-value")
+ );
+
+ box.appendChild(gainBlock);
+
+ rotary(
+  gainBlock,gain,
+  gainBlock.querySelector(".knob"),
+  gainBlock.querySelector(".rotary-value"),
+  value=>{
+   v4Settings[i].gain=value;
+   return value+" dB";
+  }
+ );
+
+ const retBlock=document.createElement("div");
+ retBlock.className="rotary";
+ retBlock.innerHTML=`
+  <label>RET VOL</label>
+  <div class="knob"></div>
+  <input type="range" min="0" max="100"
+   aria-label="Volume do retorno">
+  <div class="rotary-value"></div>
+ `;
+
+ box.appendChild(retBlock);
+
+ const retInput=retBlock.querySelector("input");
+ retInput.value=v4Settings[i].returnVolume;
+
+ rotary(
+  retBlock,retInput,
+  retBlock.querySelector(".knob"),
+  retBlock.querySelector(".rotary-value"),
+  value=>{
+   v4Settings[i].returnVolume=value;
+   ch.dispatchEvent(new Event("returnvolumechange"));
+   return value+"%";
+  }
+ );
+
+ const proc=document.createElement("button");
+ proc.className="processing";
+ proc.textContent="EQ / DYNAMICS";
+
+ box.after(proc);
+
+ proc.onclick=()=>{
+  selectedChannel=i;
+
+  document.getElementById("processor-title").textContent=
+   "PROCESSAMENTO | CH "+String(i+1).padStart(2,"0");
+
+  renderProcessor();
+  dialog.showModal();
+ };
+
+ if(i<4)return;
+
+ const oldTalk=ch.querySelector(".talk");
+ const talk=oldTalk.cloneNode(true);
+ oldTalk.replaceWith(talk);
+
+ function talkOn(){
+  if(ch.hidden||!ch.querySelector(".link")
+   .classList.contains("connected"))return;
+
+  talk.classList.add("active","green");
+  talk.textContent="FALANDO";
+ }
+
+ function talkOff(){
+  talk.classList.remove("active","green");
+  talk.textContent="TALK";
+ }
+
+ talk.onpointerdown=e=>{
+  e.preventDefault();
+  talk.setPointerCapture(e.pointerId);
+  talkOn();
+ };
+
+ talk.onpointerup=talkOff;
+ talk.onpointercancel=talkOff;
+ talk.onlostpointercapture=talkOff;
+
+ talk.onkeydown=e=>{
+  if(e.code==="Space" || e.code==="Enter"){
+   e.preventDefault();
+   talkOn();
+  }
+ };
+
+ talk.onkeyup=talkOff;
+ talk.onblur=talkOff;
+
+ window.addEventListener("blur",talkOff);
+
+});
+
+</script>
+
+
+<script id="voxline-audio-board">
+
+const boardArea=document.getElementById("pads");
+const boardStatus=document.getElementById("padstatus");
+const boardMode=document.getElementById("mode");
+
+const audioBanks={};
+
+for(const mode of ["codec","sports"]){
+ audioBanks[mode]=presets[mode].map(([name,color])=>({
+  name,
+  color,
+  volume:80,
+  loop:false,
+  url:null,
+  fileName:null
+ }));
+}
+
+let activeAudio=null;
+let activeSlot=null;
+let editingMode="codec";
+let editingIndex=0;
+let configMode=false;
+let pendingFile=null;
+
+const actions=document.createElement("div");
+actions.className="board-actions";
+
+actions.innerHTML=`
+ <button id="configure-pads">CONFIGURAR BOTÕES</button>
+ 
+ <span id="board-playing">PRONTO</span>
+`;
+
+boardArea.before(actions);
+
+const config=document.createElement("dialog");
+config.id="board-config";
+
+config.innerHTML=`
+ <h2>CONFIGURAR BOTÃO</h2>
+
+ <label class="board-field">
+  NOME
+  <input id="pad-label" maxlength="25">
+ </label>
+
+ <label class="board-field">
+  ARQUIVO MP3 OU WAV
+  <input id="pad-file" type="file"
+   accept=".mp3,.wav,audio/mpeg,audio/wav">
+  <span id="pad-filename"></span>
+ </label>
+
+ <label class="board-field">
+  VOLUME
+  <input id="pad-volume" type="range"
+   min="0" max="100" value="80">
+  <span id="pad-volume-value">80%</span>
+ </label>
+
+ <label>
+  <input type="checkbox" id="pad-loop">
+  REPRODUÇÃO CONTÍNUA (LOOP)
+ </label>
+
+ <label class="board-field">
+  COR DO BOTÃO
+  <select id="pad-color">
+   <option value="">AZUL</option>
+   <option value="green">VERDE</option>
+   <option value="gold">DOURADO</option>
+   <option value="red">VERMELHO</option>
+  </select>
+ </label>
+
+ <div class="processor-actions">
+  <button id="pad-save" class="active green">
+   APLICAR
+  </button>
+  <button id="pad-cancel">CANCELAR</button>
+ </div>
+
+ <p class="processor-note">
+  Arquivos mantidos durante a sessão atual.
+ </p>
+`;
+
+document.body.appendChild(config);
+
+function stopBoard(){
+
+ const old=activeAudio;
+
+ activeAudio=null;
+ activeSlot=null;
+
+ if(old){
+  old.onended=null;
+  old.onerror=null;
+  old.pause();
+  old.removeAttribute("src");
+  old.load();
+ }
+
+ boardArea.querySelectorAll(".pad").forEach(
+  (b,i)=>{
+   b.classList.remove("playing");
+   b.querySelector(".pad-time").textContent=
+    audioBanks[boardMode.value][i].url?
+    "PRONTO":"SEM ÁUDIO";
+  }
+ );
+
+ document.getElementById("board-playing").textContent=
+  "PRONTO";
+
+ boardStatus.textContent="REPRODUÇÃO PARADA";
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds))return "--:--";
+ const s=Math.max(0,Math.ceil(seconds));
+ return String(Math.floor(s/60)).padStart(2,"0")+
+  ":"+String(s%60).padStart(2,"0");
+}
+
+function playSlot(index){
+
+ const mode=boardMode.value;
+ const slot=audioBanks[mode][index];
+
+ if(activeAudio && activeSlot &&
+    activeSlot.mode===mode &&
+    activeSlot.index===index){
+
+  stopBoard();
+  return;
+ }
+
+ if(!slot.url){
+  openConfig(index);
+  return;
+ }
+
+ stopBoard();
+
+ const player=new Audio(slot.url);
+
+ player.volume=slot.volume/100;
+ player.loop=slot.loop;
+
+ activeAudio=player;
+ activeSlot={mode,index};
+
+ const button=boardArea.children[index];
+
+ button.classList.add("playing");
+
+ document.getElementById("board-playing").textContent=
+  "REPRODUZINDO: "+slot.name;
+
+ boardStatus.textContent=slot.name;
+
+ player.onended=()=>{
+  if(activeAudio===player)stopBoard();
+ };
+
+ player.onerror=()=>{
+  if(activeAudio===player){
+   stopBoard();
+   boardStatus.textContent="ERRO NO ARQUIVO";
+  }
+ };
+
+ startBoardPlayer(player).catch(()=>{
+  if(activeAudio===player){
+   stopBoard();
+   boardStatus.textContent=
+    "NÃO FOI POSSÍVEL REPRODUZIR";
+  }
+ });
+}
+
+function openConfig(index){
+
+ editingMode=boardMode.value;
+ editingIndex=index;
+ pendingFile=null;
+
+ const slot=audioBanks[editingMode][index];
+
+ document.getElementById("pad-label").value=slot.name;
+ document.getElementById("pad-file").value="";
+ document.getElementById("pad-filename").textContent=
+  slot.fileName||"Nenhum arquivo carregado";
+
+ document.getElementById("pad-volume").value=
+  slot.volume;
+
+ document.getElementById("pad-volume-value").textContent=
+  slot.volume+"%";
+
+ document.getElementById("pad-loop").checked=slot.loop;
+ document.getElementById("pad-color").value=slot.color;
+
+ if(!config.open)config.showModal();
+}
+
+document.getElementById("pad-file").onchange=e=>{
+ pendingFile=e.target.files[0]||null;
+
+ if(pendingFile){
+  document.getElementById("pad-filename").textContent=
+   pendingFile.name;
+ }
+};
+
+document.getElementById("pad-volume").oninput=e=>{
+ document.getElementById("pad-volume-value").textContent=
+  e.target.value+"%";
+};
+
+document.getElementById("pad-save").onclick=()=>{
+
+ const slot=audioBanks[editingMode][editingIndex];
+
+ stopBoard();
+
+ slot.name=document.getElementById("pad-label")
+  .value.trim()||"ÁUDIO";
+
+ slot.volume=Number(
+  document.getElementById("pad-volume").value
+ );
+
+ slot.loop=document.getElementById("pad-loop").checked;
+ slot.color=document.getElementById("pad-color").value;
+
+ if(pendingFile){
+  if(slot.url)URL.revokeObjectURL(slot.url);
+
+  slot.url=URL.createObjectURL(pendingFile);
+  slot.fileName=pendingFile.name;
+ }
+
+ pendingFile=null;
+ configMode=false;
+
+ document.getElementById("configure-pads").textContent=
+  "CONFIGURAR BOTÕES";
+
+ config.close();
+ renderAudioBoard();
+};
+
+document.getElementById("pad-cancel").onclick=()=>{
+ pendingFile=null;
+ config.close();
+};
+
+function renderAudioBoard(){
+
+ boardArea.replaceChildren();
+
+ audioBanks[boardMode.value].forEach((slot,index)=>{
+
+  const button=document.createElement("button");
+
+  button.className="pad "+slot.color;
+
+  const name=document.createElement("span");
+  name.className="pad-name";
+  name.textContent=slot.name;
+
+  const time=document.createElement("span");
+  time.className="pad-time";
+  time.textContent=slot.url?"PRONTO":"SEM ÁUDIO";
+
+  const key=document.createElement("span");
+  key.className="pad-key";
+  key.textContent="F"+(index+1);
+
+  button.append(name,time,key);
+
+  button.onclick=()=>{
+   if(configMode)openConfig(index);
+   else playSlot(index);
+  };
+
+  button.oncontextmenu=e=>{
+   e.preventDefault();
+   openConfig(index);
+  };
+
+  boardArea.appendChild(button);
+ });
+
+ boardStatus.textContent="BOTOEIRA LOCAL";
+}
+
+document.getElementById("configure-pads").onclick=()=>{
+
+ configMode=!configMode;
+
+ document.getElementById("configure-pads").textContent=
+  configMode?"SELECIONE UM BOTÃO":"CONFIGURAR BOTÕES";
+
+};
+
+
+
+boardMode.onchange=()=>{
+ stopBoard();
+ configMode=false;
+
+ document.getElementById("configure-pads").textContent=
+  "CONFIGURAR BOTÕES";
+
+ renderAudioBoard();
+};
+
+document.addEventListener("keydown",e=>{
+
+ if(config.open)return;
+
+ if(["INPUT","SELECT","TEXTAREA"].includes(
+  document.activeElement?.tagName
+ ))return;
+
+ if(/^F[1-8]$/.test(e.key)){
+  e.preventDefault();
+
+  if(!e.repeat)playSlot(Number(e.key.slice(1))-1);
+ }
+
+ if(e.key==="Escape"&&activeAudio)stopBoard();
+
+});
+
+setInterval(()=>{
+
+ if(!activeAudio||!activeSlot)return;
+
+ const button=boardArea.children[activeSlot.index];
+
+ if(!button)return;
+
+ const remaining=activeAudio.duration-
+  activeAudio.currentTime;
+
+ button.querySelector(".pad-time").textContent=
+  formatTime(remaining);
+
+},150);
+
+renderAudioBoard();
+
+</script>
+
+<script id="voxline-board-storage">
+
+let boardDB=null;
+let boardStorageReady=false;
+
+const storageLabel=document.createElement("span");
+
+storageLabel.style.color="#9db8cd";
+storageLabel.style.fontSize="10px";
+storageLabel.textContent="MEMÓRIA: INICIANDO";
+
+actions.appendChild(storageLabel);
+
+function openBoardDB(){
+
+ return new Promise((resolve,reject)=>{
+
+  const request=indexedDB.open(
+   "VOXLINE_CART_WALL",1
+  );
+
+  request.onupgradeneeded=()=>{
+
+   const db=request.result;
+
+   if(!db.objectStoreNames.contains("slots")){
+    db.createObjectStore(
+     "slots",{keyPath:"id"}
+    );
+   }
+
+  };
+
+  request.onsuccess=()=>resolve(request.result);
+
+  request.onerror=()=>reject(request.error);
+
+  request.onblocked=()=>reject(
+   new Error("Banco bloqueado")
+  );
+
+ });
+}
+
+function readBoardDB(){
+
+ return new Promise((resolve,reject)=>{
+
+  const tx=boardDB.transaction(
+   "slots","readonly"
+  );
+
+  const request=tx.objectStore("slots").getAll();
+
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+
+ });
+
+}
+
+function writeBoardDB(record){
+
+ return new Promise((resolve,reject)=>{
+
+  const tx=boardDB.transaction(
+   "slots","readwrite"
+  );
+
+  tx.objectStore("slots").put(record);
+
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(
+   tx.error||new Error("Gravação cancelada")
+  );
+
+ });
+
+}
+
+async function restoreBoard(){
+
+ try{
+
+  boardDB=await openBoardDB();
+
+  const records=await readBoardDB();
+
+  records.forEach(record=>{
+
+   const bank=audioBanks[record.mode];
+
+   if(!bank || !bank[record.index])return;
+
+   const slot=bank[record.index];
+
+   if(slot.url)URL.revokeObjectURL(slot.url);
+
+   Object.assign(slot,{
+    name:record.name,
+    color:record.color,
+    volume:record.volume,
+    loop:record.loop,
+    fileName:record.fileName,
+    blob:record.blob||null,
+    url:record.blob?
+     URL.createObjectURL(record.blob):null
+   });
+
+  });
+
+  boardStorageReady=true;
+
+  renderAudioBoard();
+
+  updateStorageLabel();
+
+ }catch(error){
+
+  storageLabel.textContent=
+   "MEMÓRIA: INDISPONÍVEL";
+
+  console.error(error);
+
+ }finally{
+
+  document.getElementById("configure-pads")
+   .disabled=false;
+
+  boardArea.style.pointerEvents="";
+
+ }
+
+}
+
+function updateStorageLabel(){
+
+ const total=Object.values(audioBanks)
+ .flat()
+ .filter(slot=>slot.blob).length;
+
+ storageLabel.textContent=
+  "MEMÓRIA LOCAL: "+total+"/16 ÁUDIOS";
+
+ storageLabel.style.color="#49d58a";
+
+}
+
+const saveButton=document.getElementById("pad-save");
+const previousSave=saveButton.onclick;
+
+saveButton.onclick=async()=>{
+
+ if(!boardStorageReady){
+
+  alert("Memória local indisponível.");
+  return;
+
+ }
+
+ const mode=editingMode;
+ const index=editingIndex;
+ const slot=audioBanks[mode][index];
+
+ const blob=pendingFile||slot.blob||null;
+
+ const record={
+
+  id:mode+":"+index,
+  mode,
+  index,
+
+  name:document.getElementById("pad-label")
+   .value.trim()||"ÁUDIO",
+
+  volume:Number(
+   document.getElementById("pad-volume").value
+  ),
+
+  loop:document.getElementById("pad-loop").checked,
+
+  color:document.getElementById("pad-color").value,
+
+  fileName:pendingFile?
+   pendingFile.name:slot.fileName,
+
+  blob
+
+ };
+
+ saveButton.disabled=true;
+ saveButton.textContent="SALVANDO...";
+
+ const fields=[...config.querySelectorAll(
+  "input,select,button"
+ )].filter(el=>el!==saveButton);
+
+ fields.forEach(el=>el.disabled=true);
+
+ const preventCancel=e=>e.preventDefault();
+ config.addEventListener("cancel",preventCancel);
+
+ try{
+
+  await writeBoardDB(record);
+
+  slot.blob=blob;
+
+  previousSave();
+
+  updateStorageLabel();
+
+  if(navigator.storage?.persist){
+
+   navigator.storage.persist().catch(()=>{});
+
+  }
+
+ }catch(error){
+
+  alert(
+   "Não foi possível salvar o áudio. "+
+   "Verifique o espaço disponível no navegador."
+  );
+
+  console.error(error);
+
+ }finally{
+
+  saveButton.disabled=false;
+  saveButton.textContent="APLICAR";
+
+  fields.forEach(el=>el.disabled=false);
+
+  config.removeEventListener(
+   "cancel",preventCancel
+  );
+
+ }
+
+};
+
+config.querySelector(".processor-note")
+ .textContent=
+ "Áudios e configurações salvos neste navegador.";
+
+document.getElementById("configure-pads")
+ .disabled=true;
+
+boardArea.style.pointerEvents="none";
+
+const originalPlaySlot=playSlot;
+
+playSlot=function(index){
+
+ if(!boardStorageReady)return;
+
+ originalPlaySlot(index);
+
+};
+
+restoreBoard();
+
+</script>
+
+<script id="voxline-cart-channel">
+
+const cart=document.createElement("div");
+
+cart.className="channel cart-channel";
+
+cart.innerHTML=`
+ <div class="channel-head">CART</div>
+
+ <div class="display">
+  <input value="BOTOEIRA" readonly>
+  <input class="role" value="ÁUDIO LOCAL" readonly>
+ </div>
+
+ <div class="cart-source">STANDBY</div>
+ <div class="cart-info">MP3 / WAV</div>
+ <div class="cart-spacer"></div>
+
+ <div class="strip">
+
+  <div class="meter cart-meter"></div>
+
+  <div class="fader-wrap">
+   <input class="fader cart-fader"
+    type="range" min="0" max="100"
+    value="80"
+    aria-label="Volume CART">
+  </div>
+
+  ${scale}
+
+ </div>
+
+ <div class="level cart-level">0.0 dB</div>
+ <div class="cart-db">-∞ dBFS</div>
+
+ <div class="buttons">
+  <button class="cart-mute">MUTE</button>
+  <button class="cart-pfl" disabled
+   title="Monitoração ainda não integrada">PFL</button>
+ </div>
+
+ <button class="onair cart-air active red">
+  NO AR
+ </button>
+`;
+
+mixer.insertBefore(cart,master);
+
+meter(cart.querySelector(".cart-meter"),26);
+
+toggle(cart.querySelector(".cart-mute"),"red");
+toggle(cart.querySelector(".cart-air"),"red");
+
+const cartFader=cart.querySelector(".cart-fader");
+const cartMasterFader=master.querySelector(".master-fader");
+
+cartFader.oninput=()=>{
+ cart.querySelector(".cart-level").textContent=
+  db(cartFader.value);
+};
+
+let cartContext=null;
+let cartAnalyser=null;
+let cartGain=null;
+let masterGain=null;
+let masterSplitter=null;
+let masterAnalyserL=null;
+let masterAnalyserR=null;
+let masterSamplesL=null;
+let masterSamplesR=null;
+let cartSource=null;
+let cartPlayer=null;
+let cartSamples=null;
+
+function cartUpdateGain(){
+
+ if(!cartGain)return;
+
+ const muted=cart.querySelector(".cart-mute")
+  .classList.contains("active");
+
+ const on=cart.querySelector(".cart-air")
+  .classList.contains("active");
+
+ const output=master.querySelector(".output")
+  .classList.contains("active");
+
+ const cortado=masterCut.classList.contains("cut-active");
+
+ const cartValue=muted||!on?
+  0:Number(cartFader.value)/80;
+
+ const masterValue=!output||cortado?
+  0:Number(cartMasterFader.value)/80;
+
+ cartGain.gain.setTargetAtTime(
+  cartValue,cartContext.currentTime,.015
+ );
+
+ masterGain.gain.setTargetAtTime(
+  masterValue,cartContext.currentTime,.015
+ );
+
+}
+
+function initAudioEngine(){
+
+ if(!cartContext){
+
+  cartContext=new (
+   window.AudioContext ||
+   window.webkitAudioContext
+  )();
+
+  cartAnalyser=cartContext.createAnalyser();
+  cartAnalyser.fftSize=1024;
+
+  cartSamples=new Float32Array(
+   cartAnalyser.fftSize
+  );
+
+  cartGain=cartContext.createGain();
+  cartGain.gain.value=0;
+
+  masterGain=cartContext.createGain();
+  masterGain.gain.value=0;
+
+  cartGain.connect(cartAnalyser);
+  cartAnalyser.connect(masterGain);
+  masterGain.connect(cartContext.destination);
+
+  masterSplitter=cartContext.createChannelSplitter(2);
+
+  masterAnalyserL=cartContext.createAnalyser();
+  masterAnalyserR=cartContext.createAnalyser();
+
+  masterAnalyserL.fftSize=2048;
+  masterAnalyserR.fftSize=2048;
+
+  masterSamplesL=new Float32Array(2048);
+  masterSamplesR=new Float32Array(2048);
+
+  masterGain.connect(masterSplitter);
+
+  masterSplitter.connect(masterAnalyserL,0);
+  masterSplitter.connect(masterAnalyserR,1);
+
+ }
+
+ cartUpdateGain();
+
+}
+
+function attachCart(player){
+
+ initAudioEngine();
+
+ if(cartSource)cartSource.disconnect();
+
+ cartSource=
+  cartContext.createMediaElementSource(player);
+
+ cartSource.connect(cartGain);
+
+ cartPlayer=player;
+
+ cartUpdateGain();
+
+ cartContext.resume().catch(console.error);
+
+}
+
+const previousCartPlay=playSlot;
+
+playSlot=function(index){
+
+ const before=activeAudio;
+
+ previousCartPlay(index);
+
+ if(activeAudio && activeAudio!==before){
+
+  try{
+   attachCart(activeAudio);
+  }catch(error){
+
+   stopBoard();
+
+   boardStatus.textContent=
+    "ERRO NO ROTEAMENTO CART";
+
+   console.error(error);
+  }
+
+ }
+
+};
+
+function cartMeterLevel(){
+
+ let peak=0;
+
+ if(cartAnalyser && activeAudio &&
+    !activeAudio.paused &&
+    activeAudio===cartPlayer){
+
+  cartAnalyser.getFloatTimeDomainData(
+   cartSamples
+  );
+
+  for(let i=0;i<cartSamples.length;i++){
+
+   peak=Math.max(
+    peak,Math.abs(cartSamples[i])
+   );
+
+  }
+
+ }
+
+ const dbfs=peak>0?
+  20*Math.log10(peak):-Infinity;
+
+ const level=peak>0?
+  Math.max(
+   0,Math.min(
+    26,Math.round((dbfs+60)/60*26)
+   )
+  ):0;
+
+ paint(cart.querySelector(".cart-meter"),level);
+
+ cart.querySelector(".cart-db").textContent=
+  Number.isFinite(dbfs)?
+  dbfs.toFixed(1)+" dBFS":
+  "-∞ dBFS";
+
+ cart.querySelector(".cart-source").textContent=
+  activeSlot?
+  audioBanks[activeSlot.mode]
+   [activeSlot.index].name:
+  "STANDBY";
+
+ cartUpdateGain();
+
+}
+
+setInterval(cartMeterLevel,50);
+
+cartFader.addEventListener(
+ "input",cartUpdateGain
+);
+
+cartMasterFader.addEventListener(
+ "input",cartUpdateGain
+);
+
+cart.querySelector(".cart-mute")
+ .addEventListener("click",cartUpdateGain);
+
+cart.querySelector(".cart-air")
+ .addEventListener("click",cartUpdateGain);
+
+master.querySelector(".output")
+ .addEventListener("click",cartUpdateGain);
+
+master.querySelector(".cut")
+ .addEventListener("click",cartUpdateGain);
+
+</script>
+
+<script id="voxline-master-real">
+
+const masterMeterL=master.querySelector(".left");
+const masterMeterR=master.querySelector(".right");
+
+const masterReadout=document.createElement("div");
+
+masterReadout.style.cssText=
+ "font:10px monospace;text-align:center;"+
+ "color:#dfc18a;padding:4px 0;";
+
+masterReadout.textContent="L: -∞ | R: -∞ dBFS";
+
+master.querySelector(".master-level")
+ .after(masterReadout);
+
+function masterPeak(analyser,samples){
+
+ if(!analyser||!samples)return 0;
+
+ analyser.getFloatTimeDomainData(samples);
+
+ let peak=0;
+
+ for(let i=0;i<samples.length;i++){
+
+  peak=Math.max(
+   peak,Math.abs(samples[i])
+  );
+
+ }
+
+ return peak;
+
+}
+
+function masterLED(peak,element){
+
+ if(peak<=0.00001)return 0;
+
+ const value=20*Math.log10(peak);
+ const total=element.children.length;
+
+ return Math.max(
+  0,Math.min(
+   total,
+   Math.round((value+60)/60*total)
+  )
+ );
+
+}
+
+function masterDB(peak){
+
+ return peak>0.00001?
+  (20*Math.log10(peak)).toFixed(1):
+  "-∞";
+
+}
+
+function updateMasterMeters(){
+
+ const output=master.querySelector(".output")
+  .classList.contains("active");
+
+ const cut=masterCut.classList.contains(
+  "cut-active"
+ );
+
+ let left=0;
+ let right=0;
+
+ if(output&&!cut&&
+    Number(cartMasterFader.value)>0&&
+    masterAnalyserL&&masterAnalyserR){
+
+  left=masterPeak(
+   masterAnalyserL,masterSamplesL
+  );
+
+  right=masterPeak(
+   masterAnalyserR,masterSamplesR
+  );
+
+ }
+
+ paint(
+  masterMeterL,
+  masterLED(left,masterMeterL)
+ );
+
+ paint(
+  masterMeterR,
+  masterLED(right,masterMeterR)
+ );
+
+ masterReadout.textContent=
+  "L: "+masterDB(left)+
+  " | R: "+masterDB(right)+" dBFS";
+
+ const live=left>0.0001||right>0.0001;
+
+ const status=master.querySelector(
+  ".master-status"
+ );
+
+ status.classList.toggle("live",live);
+
+ status.textContent=cut?
+  "CORTE GERAL":
+  !output?
+  "SAÍDA DESLIGADA":
+  live?
+  (
+   activeAudio&&!activeAudio.paused&&
+   hasRemoteAudioOnAir()?
+   "● NO AR — MIX":
+   hasRemoteAudioOnAir()?
+   "● NO AR — LINK":
+   "● NO AR — CART"
+  ):
+  "STANDBY";
+
+}
+
+setInterval(updateMasterMeters,50);
+
+updateMasterMeters();
+
+</script>
+
+<script id="voxline-device-manager">
+
+const deviceKey="voxline_audio_devices";
+
+let audioDevices={
+ input:"",
+ talk:"",
+ master:"",
+ monitor:""
+};
+
+try{
+ Object.assign(
+  audioDevices,
+  JSON.parse(localStorage.getItem(deviceKey)||"{}")
+ );
+}catch(e){console.error(e);}
+
+const deviceButton=document.createElement("button");
+
+deviceButton.textContent="ÁUDIO";
+deviceButton.title="Configurações de áudio";
+
+document.getElementById("fullscreen")
+ .before(deviceButton);
+
+const devicePanel=document.createElement("dialog");
+
+devicePanel.id="audio-device-panel";
+
+devicePanel.style.cssText=
+ "width:480px;max-width:90vw;"+
+ "background:#172631;color:#e1edf5;"+
+ "border:1px solid #438ba6;"+
+ "border-radius:8px;padding:22px;";
+
+devicePanel.innerHTML=`
+
+ <h3 style="color:#68d6ff;margin:0 0 18px">
+  SONUSVOX AUDIO DEVICE MANAGER
+ </h3>
+
+ <label>ENTRADA — RETORNO DO ESTÚDIO</label>
+ <select id="device-input"></select>
+
+ <label for="device-talk">ENTRADA — MICROFONE TALK</label>
+ <select id="device-talk"></select>
+
+ <label>SAÍDA PRINCIPAL — MASTER</label>
+ <select id="device-master"></select>
+
+ <label>SAÍDA DE MONITORAÇÃO — PFL</label>
+ <select id="device-monitor"></select>
+
+ <div id="device-status"
+  style="padding:12px 0;color:#8bcce5">
+  Detecte os dispositivos disponíveis.
+ </div>
+
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+
+  <button id="device-detect">
+   DETECTAR DISPOSITIVOS
+  </button>
+
+  <button id="device-save">
+   SALVAR E APLICAR
+  </button>
+
+  <button id="device-close">
+   FECHAR
+  </button>
+
+ </div>
+
+ <p style="font-size:11px;color:#9cb5c6">
+  Selecione um microfone dedicado para o TALK, separado do retorno do estúdio.
+ </p>
+
+`;
+
+document.body.appendChild(devicePanel);
+
+devicePanel.querySelectorAll("select")
+ .forEach(el=>{
+
+  el.style.cssText=
+   "display:block;width:100%;"+
+   "background:#0c1923;color:white;"+
+   "border:1px solid #416477;"+
+   "padding:9px;margin:7px 0 18px;"+
+   "border-radius:4px;";
+
+ });
+
+const deviceStatus=
+ document.getElementById("device-status");
+
+function fillDeviceSelect(id,list,saved,emptyLabel="Padrão do Windows"){
+
+ const select=document.getElementById(id);
+
+ select.replaceChildren();
+
+ select.add(new Option(
+  emptyLabel,""
+ ));
+
+ list.filter(d=>d.deviceId&&
+  d.deviceId!=="default"
+ ).forEach((d,i)=>{
+
+  select.add(new Option(
+   d.label||"Dispositivo "+(i+1),
+   d.deviceId
+  ));
+
+ });
+
+ if(saved&&!Array.from(select.options)
+  .some(o=>o.value===saved)){
+
+  select.add(new Option(
+   "Dispositivo salvo — indisponível",
+   saved
+  ));
+
+ }
+
+ select.value=saved||"";
+
+}
+
+async function detectAudioDevices(askPermission){
+
+ try{
+
+  if(!navigator.mediaDevices){
+   throw new Error("API de áudio indisponível");
+  }
+
+  if(askPermission){
+
+   const stream=await navigator.mediaDevices
+    .getUserMedia({audio:true,video:false});
+
+   stream.getTracks().forEach(t=>t.stop());
+
+  }
+
+  const devices=await navigator.mediaDevices
+   .enumerateDevices();
+
+  const inputs=devices.filter(
+   d=>d.kind==="audioinput"
+  );
+
+  const outputs=devices.filter(
+   d=>d.kind==="audiooutput"
+  );
+
+  fillDeviceSelect(
+   "device-input",inputs,audioDevices.input
+  );
+
+  fillDeviceSelect(
+   "device-talk",inputs,audioDevices.talk,"Selecione um microfone"
+  );
+
+  fillDeviceSelect(
+   "device-master",outputs,audioDevices.master
+  );
+
+  fillDeviceSelect(
+   "device-monitor",outputs,audioDevices.monitor
+  );
+
+  deviceStatus.textContent=
+   inputs.length+" entradas / "+
+   outputs.length+" saídas detectadas";
+
+ }catch(e){
+
+  deviceStatus.textContent=
+   "Falha na detecção: "+e.message;
+
+ }
+
+}
+
+async function applyMasterDevice(id){
+
+ if(!cartContext){
+
+  if(id&&typeof AudioContext.prototype
+   .setSinkId!=="function"){
+
+   throw new Error(
+    "Seleção de saída não suportada"
+   );
+
+  }
+
+  return false;
+
+ }
+
+ if(typeof cartContext.setSinkId!=="function"){
+
+  if(id)throw new Error(
+   "Seleção de saída não suportada"
+  );
+
+  return true;
+
+ }
+
+ await cartContext.setSinkId(id||"");
+
+ return true;
+
+}
+
+document.getElementById("device-save")
+ .onclick=async()=>{
+
+  const button=document.getElementById(
+   "device-save"
+  );
+
+  const next={
+   input:document.getElementById(
+    "device-input"
+   ).value,
+
+   talk:document.getElementById("device-talk").value,
+
+   master:document.getElementById(
+    "device-master"
+   ).value,
+
+   monitor:document.getElementById(
+    "device-monitor"
+   ).value
+  };
+
+  button.disabled=true;
+
+  try{
+
+   const applied=await applyMasterDevice(
+    next.master
+   );
+
+   localStorage.setItem(
+    deviceKey,JSON.stringify(next)
+   );
+
+   audioDevices=next;
+   document.dispatchEvent(new Event("audiodevicessaved"));
+
+   deviceStatus.textContent=applied?
+    "Configurações salvas. MASTER aplicado.":
+    "Salvo. MASTER será aplicado ao reproduzir.";
+
+  }catch(e){
+
+   deviceStatus.textContent=
+    "Falha ao aplicar: "+e.message;
+
+  }finally{
+
+   button.disabled=false;
+
+  }
+
+ };
+
+document.getElementById("device-detect")
+ .onclick=()=>detectAudioDevices(true);
+
+document.getElementById("device-close")
+ .onclick=()=>devicePanel.close();
+
+deviceButton.onclick=()=>{
+
+ if(!devicePanel.open)devicePanel.showModal();
+
+ detectAudioDevices(false);
+
+};
+
+if(navigator.mediaDevices){
+
+ navigator.mediaDevices.addEventListener(
+  "devicechange",()=>{
+
+   deviceStatus.textContent=
+    "Dispositivos alterados. Detecte novamente.";
+
+   deviceButton.title=
+    "Dispositivos alterados — verificar áudio";
+
+  }
+ );
+
+}
+
+
+async function startBoardPlayer(player){
+
+ await Promise.resolve();
+
+ if(activeAudio!==player)return;
+
+ try{
+
+  if(!cartContext){
+   throw new Error("Motor de audio indisponivel");
+  }
+
+  const selected=audioDevices.master||"";
+
+  if(typeof cartContext.setSinkId==="function"){
+
+   if(cartContext.sinkId!==selected){
+
+    await cartContext.setSinkId(selected);
+
+   }
+
+  }else if(selected){
+
+   throw new Error(
+    "Selecao de saida nao suportada"
+   );
+
+  }
+
+  if(activeAudio!==player)return;
+
+  await cartContext.resume();
+
+  if(activeAudio!==player)return;
+
+  await player.play();
+
+ }catch(error){
+
+  if(activeAudio!==player)return;
+
+  deviceStatus.textContent=
+   "Falha de audio: "+error.message;
+
+  deviceButton.title=
+   "Verifique a saida MASTER";
+
+  console.error(error);
+
+  throw error;
+
+ }
+
+}
+
+</script>
+
+<script id="voxline-pfl-engine">
+
+const pflButton=cart.querySelector(".cart-pfl");
+
+pflButton.disabled=false;
+pflButton.title="Pré-escuta independente";
+pflButton.setAttribute("aria-pressed","false");
+
+const pflPanel=document.createElement("div");
+
+pflPanel.style.cssText=
+ "padding:5px 2px;text-align:center;"+
+ "font-size:9px;color:#dfc18a;";
+
+pflPanel.innerHTML=`
+ <div>VOLUME PFL</div>
+ <input id="pfl-volume"
+  type="range" min="0" max="100" value="25"
+  style="width:90%">
+ <div id="pfl-status">PFL DESLIGADO</div>
+`;
+
+cart.querySelector(".buttons").after(pflPanel);
+
+const pflVolume=document.getElementById("pfl-volume");
+const pflStatus=document.getElementById("pfl-status");
+
+let pflGain=null;
+let pflAnalyser=null;
+let pflSamples=null;
+let pflDestination=null;
+let pflPlayer=null;
+const pflSources=new Map();
+const pflButtons=new Set([pflButton]);
+let pflGeneration=0;
+let pflActive=false;
+
+try{
+
+ const savedVolume=localStorage.getItem(
+  "voxline_pfl_volume"
+ );
+
+ if(savedVolume!==null){
+  pflVolume.value=savedVolume;
+ }
+
+}catch(e){console.error(e);}
+
+function pflSyncButtons(){
+ for(const button of pflButtons){
+  const active=pflActive&&pflSources.has(button);
+  button.classList.toggle(button===pflButton?"pfl-active":"active",active);
+  if(button!==pflButton)button.classList.toggle("yellow",active);
+  button.setAttribute("aria-pressed",String(active));
+ }
+}
+
+function pflRemoveSource(button){
+ const source=pflSources.get(button);
+ if(!source)return;
+
+ if(pflGain)source.disconnect(pflGain);
+ pflSources.delete(button);
+ if(pflSources.size===0)pflStop();
+ else pflSyncButtons();
+}
+
+function pflStop(message="PFL DESLIGADO"){
+
+ pflGeneration++;
+ pflActive=false;
+
+ if(pflGain){
+
+  pflGain.gain.value=0;
+
+ }
+
+ if(pflPlayer){
+
+  pflPlayer.pause();
+  pflPlayer.srcObject=null;
+
+ }
+
+ if(pflGain){
+  for(const source of pflSources.values()){
+   source.disconnect(pflGain);
+  }
+ }
+
+ pflSources.clear();
+
+ if(pflGain){
+
+  try{pflGain.disconnect();}
+  catch(e){console.error(e);}
+
+ }
+
+ if(pflDestination){
+
+  pflDestination.stream.getTracks()
+   .forEach(t=>t.stop());
+
+ }
+
+ if(pflAnalyser){
+  pflAnalyser.disconnect();
+ }
+
+ pflAnalyser=null;
+ pflSamples=null;
+
+ pflPlayer=null;
+ pflGain=null;
+ pflDestination=null;
+
+ pflSyncButtons();
+
+ pflStatus.textContent=message;
+
+}
+
+async function pflToggleSource(button,source,unavailableMessage){
+ if(pflSources.has(button)){
+  pflRemoveSource(button);
+  return;
+ }
+
+ if(!cartContext||!source){
+  if(!pflSources.size)pflStatus.textContent=unavailableMessage;
+  return;
+ }
+
+ if(pflSources.size){
+  if(pflGain)source.connect(pflGain);
+  pflSources.set(button,source);
+  pflSyncButtons();
+  return;
+ }
+
+ const main=audioDevices.master;
+ const monitor=audioDevices.monitor;
+
+ if(!main||!monitor||
+    main===monitor||
+    ["default","communications"].includes(main)||
+    ["default","communications"].includes(monitor)){
+
+  pflStatus.textContent="VERIFIQUE AS SAÍDAS";
+
+  alert(
+   "Selecione duas saídas específicas "+
+   "e diferentes no painel ÁUDIO."
+  );
+
+  return;
+
+ }
+
+ const generation=++pflGeneration;
+ pflSources.set(button,source);
+
+ try{
+  if(cartContext.sinkId!==main){
+   throw new Error("Saída MASTER não confirmada");
+  }
+
+  pflStatus.textContent="CONECTANDO...";
+
+  const devices=await navigator.mediaDevices
+   .enumerateDevices();
+
+  if(generation!==pflGeneration)return;
+
+  const mainDevice=devices.find(
+   d=>d.kind==="audiooutput"&&d.deviceId===main
+  );
+
+  const monitorDevice=devices.find(
+   d=>d.kind==="audiooutput"&&d.deviceId===monitor
+  );
+
+  if(!mainDevice||!monitorDevice){
+
+   throw new Error("Saída indisponível");
+
+  }
+
+  if(mainDevice.groupId&&
+     mainDevice.groupId===monitorDevice.groupId){
+
+   throw new Error("Dispositivos do mesmo grupo");
+
+  }
+
+  pflPlayer=new Audio();
+
+  if(typeof pflPlayer.setSinkId!=="function"){
+
+   throw new Error("Saída PFL não suportada");
+
+  }
+
+  const player=pflPlayer;
+
+  await player.setSinkId(monitor);
+
+  if(generation!==pflGeneration)return;
+
+  if(player.sinkId!==monitor){
+
+   throw new Error("Saída PFL não confirmada");
+
+  }
+
+  pflGain=cartContext.createGain();
+  pflGain.gain.value=0;
+
+  pflDestination=
+   cartContext.createMediaStreamDestination();
+
+  for(const input of pflSources.values()){
+   input.connect(pflGain);
+  }
+  pflAnalyser=cartContext.createAnalyser();
+  pflAnalyser.fftSize=2048;
+
+  pflSamples=new Float32Array(2048);
+
+  pflGain.connect(pflAnalyser);
+  pflAnalyser.connect(pflDestination);
+
+  player.srcObject=pflDestination.stream;
+
+  await player.play();
+
+  if(generation!==pflGeneration){
+
+   player.pause();
+   player.srcObject=null;
+   return;
+
+  }
+
+  pflGain.gain.value=
+   Number(pflVolume.value)/100;
+
+  pflActive=true;
+
+  pflSyncButtons();
+
+  pflStatus.textContent="PFL ATIVO";
+
+ }catch(error){
+
+  if(generation!==pflGeneration)return;
+
+  pflStop("FALHA NO PFL");
+
+  console.error(error);
+
+  alert("Monitoração: "+error.message);
+
+ }
+
+}
+
+pflButton.onclick=()=>pflToggleSource(
+ pflButton,activeAudio?cartSource:null,"REPRODUZA UM ÁUDIO"
+);
+
+pflVolume.oninput=()=>{
+
+ if(pflGain&&pflActive){
+
+  pflGain.gain.setTargetAtTime(
+   Number(pflVolume.value)/100,
+   cartContext.currentTime,.02
+  );
+
+ }
+
+ try{
+
+  localStorage.setItem(
+   "voxline_pfl_volume",
+   pflVolume.value
+  );
+
+ }catch(e){console.error(e);}
+
+};
+
+const pflPreviousStop=stopBoard;
+
+stopBoard=function(){
+
+ pflRemoveSource(pflButton);
+
+ pflPreviousStop();
+
+};
+
+document.getElementById("device-save")
+ .addEventListener("click",()=>pflStop(),true);
+
+if(navigator.mediaDevices){
+
+ navigator.mediaDevices.addEventListener(
+  "devicechange",()=>pflStop("VERIFIQUE SAÍDAS")
+ );
+
+}
+
+</script>
+
+<script id="voxline-pfl-meter">
+
+const pflMeter=document.createElement("div");
+
+pflMeter.style.cssText=
+ "display:flex;gap:2px;height:6px;"+
+ "margin:4px 2px;";
+
+for(let i=0;i<14;i++){
+
+ const led=document.createElement("span");
+
+ led.style.cssText=
+  "flex:1;background:#101b24;"+
+  "border-radius:1px;";
+
+ pflMeter.appendChild(led);
+
+}
+
+pflStatus.before(pflMeter);
+
+const pflReadout=document.createElement("div");
+
+pflReadout.style.cssText=
+ "font:9px monospace;color:#dfc18a;"+
+ "text-align:center;";
+
+pflReadout.textContent="-∞ dBFS";
+
+pflMeter.after(pflReadout);
+
+function updatePFLMeter(){
+
+ let peak=0;
+
+ if(pflActive&&pflAnalyser&&pflSamples){
+
+  pflAnalyser.getFloatTimeDomainData(
+   pflSamples
+  );
+
+  for(let i=0;i<pflSamples.length;i++){
+
+   peak=Math.max(
+    peak,Math.abs(pflSamples[i])
+   );
+
+  }
+
+ }
+
+ const dbfs=peak>0.00001?
+  20*Math.log10(peak):-Infinity;
+
+ const level=Number.isFinite(dbfs)?
+  Math.max(0,Math.min(
+   14,Math.round((dbfs+60)/60*14)
+  )):0;
+
+ Array.from(pflMeter.children)
+ .forEach((led,i)=>{
+
+  led.style.background=i<level?
+   i>=12?"#ef4444":
+   i>=10?"#eab308":"#22c55e":
+   "#101b24";
+
+ });
+
+ pflReadout.textContent=
+  Number.isFinite(dbfs)?
+  dbfs.toFixed(1)+" dBFS":
+  "-∞ dBFS";
+
+}
+
+setInterval(updatePFLMeter,50);
+
+</script>
+
+<script id="voxline-studio-return">
+
+const returnButton=document.createElement("button");
+
+returnButton.textContent="RETORNO";
+returnButton.title="Entrada de áudio do estúdio";
+
+deviceButton.after(returnButton);
+
+const returnPanel=document.createElement("dialog");
+
+returnPanel.style.cssText=
+ "width:420px;max-width:90vw;"+
+ "background:#172631;color:#e1edf5;"+
+ "border:1px solid #438ba6;"+
+ "border-radius:8px;padding:20px;";
+
+returnPanel.innerHTML=`
+
+ <h3 style="color:#68d6ff;margin:0 0 16px">
+  SONUSVOX — STUDIO RETURN
+ </h3>
+
+ <div style="font-size:11px">
+  ENTRADA DO ESTÚDIO
+ </div>
+
+ <p id="studio-return-device">
+  Dispositivo configurado no painel ÁUDIO
+ </p>
+
+ <div style="font-size:11px">
+  NÍVEL DO RETORNO
+ </div>
+
+ <div id="studio-return-meter"
+  style="display:flex;gap:3px;height:18px;margin:8px 0">
+ </div>
+
+ <div id="studio-return-db"
+  style="color:#68d6ff;text-align:right">
+  -∞ dBFS
+ </div>
+
+ <p>GANHO DE ENTRADA</p>
+
+ <input id="studio-return-gain"
+  type="range" min="-24" max="12" value="0"
+  style="width:100%;accent-color:#68d6ff">
+
+ <div id="studio-return-gain-value">0 dB</div>
+
+ <p id="studio-return-status">
+  RETORNO DESLIGADO
+ </p>
+
+ <button id="studio-return-start">
+  ATIVAR RETORNO
+ </button>
+
+ <button id="studio-return-stop">
+  DESATIVAR
+ </button>
+
+ <button id="studio-return-close">
+  FECHAR
+ </button>
+
+ <p style="font-size:10px;color:#9cb5c6">
+  Captura local. Sem envio aos repórteres
+  nesta versão.
+ </p>
+
+`;
+
+document.body.appendChild(returnPanel);
+
+const returnMeter=document.getElementById(
+ "studio-return-meter"
+);
+
+const returnStatus=document.getElementById(
+ "studio-return-status"
+);
+
+const returnGainControl=document.getElementById(
+ "studio-return-gain"
+);
+
+for(let i=0;i<26;i++){
+
+ const led=document.createElement("span");
+
+ led.style.cssText=
+  "flex:1;background:#101b24;"+
+  "border-radius:2px;";
+
+ returnMeter.appendChild(led);
+
+}
+
+let studioReturnStream=null;
+let studioReturnContext=null;
+let studioReturnSource=null;
+let studioReturnGain=null;
+let studioReturnAnalyser=null;
+let studioReturnSamples=null;
+let studioReturnDestination=null;
+let studioReturnGeneration=0;
+
+async function stopStudioReturn(){
+
+ studioReturnGeneration++;
+ document.dispatchEvent(new Event("studioreturnstopping"));
+
+ if(studioReturnStream){
+
+  studioReturnStream.getTracks()
+   .forEach(t=>t.stop());
+
+ }
+
+ if(studioReturnDestination){
+
+  studioReturnDestination.stream.getTracks()
+   .forEach(t=>t.stop());
+
+ }
+
+ const oldContext=studioReturnContext;
+
+ studioReturnStream=null;
+ studioReturnContext=null;
+ studioReturnSource=null;
+ studioReturnGain=null;
+ studioReturnAnalyser=null;
+ studioReturnSamples=null;
+ studioReturnDestination=null;
+
+ returnStatus.textContent="RETORNO DESLIGADO";
+
+ returnButton.style.background="";
+
+ returnButton.textContent="RETORNO";
+
+ if(oldContext&&oldContext.state!=="closed"){
+
+  await oldContext.close().catch(console.error);
+
+ }
+
+}
+
+async function startStudioReturn(){
+
+ await stopStudioReturn();
+
+ const generation=++studioReturnGeneration;
+
+ returnStatus.textContent="CONECTANDO ENTRADA...";
+
+ try{
+
+  const settings={
+   echoCancellation:false,
+   noiseSuppression:false,
+   autoGainControl:false,
+   voiceIsolation:false,
+   channelCount:1,
+   sampleRate:48000
+  };
+
+  if(audioDevices.input){
+
+   settings.deviceId={
+    exact:audioDevices.input
+   };
+
+  }
+
+  const stream=await navigator.mediaDevices
+   .getUserMedia({
+    audio:settings,
+    video:false
+   });
+
+  if(generation!==studioReturnGeneration){
+
+   stream.getTracks().forEach(t=>t.stop());
+   return;
+
+  }
+
+  studioReturnStream=stream;
+
+  studioReturnContext=new AudioContext();
+
+  studioReturnSource=
+   studioReturnContext.createMediaStreamSource(
+    studioReturnStream
+   );
+
+  studioReturnGain=
+   studioReturnContext.createGain();
+
+  studioReturnGain.gain.value=
+   Math.pow(10,Number(returnGainControl.value)/20);
+
+  studioReturnAnalyser=
+   studioReturnContext.createAnalyser();
+
+  studioReturnAnalyser.fftSize=2048;
+
+  studioReturnSamples=new Float32Array(2048);
+
+  studioReturnDestination=
+   studioReturnContext.createMediaStreamDestination();
+
+  studioReturnSource.connect(studioReturnGain);
+
+  studioReturnGain.connect(studioReturnAnalyser);
+
+  studioReturnAnalyser.connect(
+   studioReturnDestination
+  );
+
+  await studioReturnContext.resume();
+
+  if(generation!==studioReturnGeneration)return;
+
+  const track=stream.getAudioTracks()[0];
+
+  track.addEventListener("ended",()=>{
+
+   if(studioReturnStream===stream){
+
+    stopStudioReturn();
+
+   }
+
+  });
+
+  document.getElementById(
+   "studio-return-device"
+  ).textContent=track.label||"Entrada ativa";
+
+  document.dispatchEvent(new Event("studioreturnready"));
+  returnStatus.textContent="RETORNO LOCAL ATIVO";
+
+  returnButton.style.background="#20683e";
+
+  returnButton.textContent="RETORNO ATIVO";
+
+ }catch(error){
+
+  if(generation!==studioReturnGeneration)return;
+
+  await stopStudioReturn();
+
+  returnStatus.textContent=
+   "FALHA: "+error.message;
+
+  console.error(error);
+
+ }
+
+}
+
+returnGainControl.oninput=()=>{
+
+ const value=Number(returnGainControl.value);
+
+ document.getElementById(
+  "studio-return-gain-value"
+ ).textContent=value+" dB";
+
+ if(studioReturnGain){
+
+  studioReturnGain.gain.setTargetAtTime(
+   Math.pow(10,value/20),
+   studioReturnContext.currentTime,.02
+  );
+
+ }
+
+};
+
+function updateStudioReturnMeter(){
+
+ let peak=0;
+
+ if(studioReturnAnalyser&&studioReturnSamples){
+
+  studioReturnAnalyser.getFloatTimeDomainData(
+   studioReturnSamples
+  );
+
+  for(let i=0;i<studioReturnSamples.length;i++){
+
+   peak=Math.max(
+    peak,Math.abs(studioReturnSamples[i])
+   );
+
+  }
+
+ }
+
+ const dbfs=peak>0.00001?
+  20*Math.log10(peak):-Infinity;
+
+ const level=Number.isFinite(dbfs)?
+  Math.max(0,Math.min(
+   26,Math.round((dbfs+60)/60*26)
+  )):0;
+
+ Array.from(returnMeter.children)
+ .forEach((led,i)=>{
+
+  led.style.background=i<level?
+   i>=24?"#ef4444":
+   i>=20?"#eab308":"#22c55e":
+   "#101b24";
+
+ });
+
+ document.getElementById(
+  "studio-return-db"
+ ).textContent=
+  Number.isFinite(dbfs)?
+  dbfs.toFixed(1)+" dBFS":
+  "-∞ dBFS";
+
+}
+
+setInterval(updateStudioReturnMeter,50);
+
+returnButton.onclick=()=>{
+
+ if(!returnPanel.open)returnPanel.showModal();
+
+};
+
+document.getElementById(
+ "studio-return-start"
+).onclick=startStudioReturn;
+
+document.getElementById(
+ "studio-return-stop"
+).onclick=stopStudioReturn;
+
+document.getElementById(
+ "studio-return-close"
+).onclick=()=>returnPanel.close();
+
+document.getElementById("device-save")
+ .addEventListener("click",()=>stopStudioReturn(),true);
+
+if(navigator.mediaDevices){
+
+ navigator.mediaDevices.addEventListener(
+  "devicechange",()=>stopStudioReturn()
+ );
+
+}
+
+</script>
+
+<script id="voxline-cart-equalizer">
+
+let cartEQSettings={
+ low:0,
+ mid:0,
+ high:0,
+ enabled:true
+};
+
+try{
+
+ Object.assign(
+  cartEQSettings,
+  JSON.parse(
+   localStorage.getItem("voxline_cart_eq")||"{}"
+  )
+ );
+
+}catch(e){console.error(e);}
+
+let cartEQLow=null;
+let cartEQMid=null;
+let cartEQHigh=null;
+
+const eqButton=document.createElement("button");
+
+eqButton.textContent="EQ / DYNAMICS";
+eqButton.className="processing";
+eqButton.style.width="100%";
+eqButton.style.margin="4px 0";
+
+cart.querySelector(".cart-spacer")
+ .replaceWith(eqButton);
+
+const eqPanel=document.createElement("dialog");
+
+eqPanel.style.cssText=
+ "width:420px;max-width:90vw;"+
+ "background:#172631;color:#e1edf5;"+
+ "border:1px solid #438ba6;"+
+ "border-radius:8px;padding:20px;";
+
+eqPanel.innerHTML=`
+
+ <h3 style="color:#68d6ff;margin:0 0 14px">
+  SONUSVOX — EQ & DYNAMICS
+ </h3>
+
+ <p>CART — EQUALIZADOR DIGITAL</p>
+
+ <div id="cart-eq-fields"></div>
+
+ <button id="cart-eq-bypass">
+  BYPASS
+ </button>
+
+ <button id="cart-eq-reset">
+  RESTAURAR PADRÃO
+ </button>
+
+ <button id="cart-eq-close">
+  FECHAR
+ </button>
+
+ <p id="cart-eq-status"
+  style="font-size:11px;color:#68d6ff">
+ </p>
+
+ <p style="font-size:10px;color:#9cb5c6">
+  Processamento real em tempo de reprodução.
+  Compressor e limiter serão integrados
+  nas próximas etapas.
+ </p>
+
+`;
+
+document.body.appendChild(eqPanel);
+
+const eqFields=document.getElementById(
+ "cart-eq-fields"
+);
+
+const eqBands=[
+ ["low","GRAVES — 100 Hz"],
+ ["mid","MÉDIOS — 1 kHz"],
+ ["high","AGUDOS — 10 kHz"]
+];
+
+for(const [key,label] of eqBands){
+
+ const field=document.createElement("div");
+
+ field.style.margin="18px 0";
+
+ field.innerHTML=`
+
+  <div style="display:flex;
+   justify-content:space-between">
+
+   <span>${label}</span>
+
+   <span id="cart-eq-value-${key}"
+    style="color:#68d6ff">0 dB</span>
+
+  </div>
+
+  <input id="cart-eq-${key}"
+   type="range" min="-12" max="12"
+   step="1" value="0"
+   style="width:100%;accent-color:#68d6ff">
+
+ `;
+
+ eqFields.appendChild(field);
+
+ document.getElementById(
+  "cart-eq-"+key
+ ).oninput=e=>{
+
+  cartEQSettings[key]=Number(e.target.value);
+
+  updateCartEQ();
+
+  saveCartEQ();
+
+ };
+
+}
+
+function saveCartEQ(){
+
+ try{
+
+  localStorage.setItem(
+   "voxline_cart_eq",
+   JSON.stringify(cartEQSettings)
+  );
+
+ }catch(e){console.error(e);}
+
+}
+
+function updateCartEQ(){
+
+ for(const [key,label] of eqBands){
+
+  const value=cartEQSettings[key];
+
+  document.getElementById(
+   "cart-eq-"+key
+  ).value=value;
+
+  document.getElementById(
+   "cart-eq-value-"+key
+  ).textContent=(value>0?"+":"")+value+" dB";
+
+ }
+
+ const enabled=cartEQSettings.enabled;
+
+ document.getElementById("cart-eq-status")
+  .textContent=enabled?
+   "EQUALIZADOR ATIVO":
+   "BYPASS — ÁUDIO ORIGINAL";
+
+ document.getElementById("cart-eq-bypass")
+  .style.background=enabled?"":"#b98e25";
+
+ eqButton.style.background=enabled?
+  "#20556b":"";
+
+ if(!cartEQLow)return;
+
+ const time=cartContext.currentTime;
+
+ cartEQLow.gain.setTargetAtTime(
+  enabled?cartEQSettings.low:0,
+  time,.02
+ );
+
+ cartEQMid.gain.setTargetAtTime(
+  enabled?cartEQSettings.mid:0,
+  time,.02
+ );
+
+ cartEQHigh.gain.setTargetAtTime(
+  enabled?cartEQSettings.high:0,
+  time,.02
+ );
+
+}
+
+const eqPreviousAttach=attachCart;
+
+attachCart=function(player){
+
+ eqPreviousAttach(player);
+
+ if(!cartContext||!cartSource)return;
+
+ if(!cartEQLow){
+
+  cartEQLow=cartContext.createBiquadFilter();
+
+  cartEQLow.type="lowshelf";
+  cartEQLow.frequency.value=100;
+
+  cartEQMid=cartContext.createBiquadFilter();
+
+  cartEQMid.type="peaking";
+  cartEQMid.frequency.value=1000;
+  cartEQMid.Q.value=1;
+
+  cartEQHigh=cartContext.createBiquadFilter();
+
+  cartEQHigh.type="highshelf";
+  cartEQHigh.frequency.value=10000;
+
+  cartEQLow.connect(cartEQMid);
+  cartEQMid.connect(cartEQHigh);
+  cartEQHigh.connect(cartGain);
+
+ }
+
+ // SONUSVOX: CART com audio original.
+ // Processamento opcional reservado aos canais remotos.
+
+ updateCartEQ();
+
+};
+
+document.getElementById(
+ "cart-eq-bypass"
+).onclick=()=>{
+
+ cartEQSettings.enabled=
+  !cartEQSettings.enabled;
+
+ updateCartEQ();
+ saveCartEQ();
+
+};
+
+document.getElementById(
+ "cart-eq-reset"
+).onclick=()=>{
+
+ cartEQSettings={
+  low:0,mid:0,high:0,enabled:true
+ };
+
+ updateCartEQ();
+ saveCartEQ();
+
+};
+
+document.getElementById(
+ "cart-eq-close"
+).onclick=()=>eqPanel.close();
+
+eqButton.onclick=()=>{
+
+ updateCartEQ();
+
+ if(!eqPanel.open)eqPanel.showModal();
+
+};
+
+updateCartEQ();
+
+</script>
+
+<script id="sonusvox-live-channel01">
+
+const talkTestMode=["127.0.0.1","localhost"].includes(location.hostname)&&
+ new URLSearchParams(location.search).get("talk-test")==="1";
+const sportsLabMode=new URLSearchParams(location.search).get("lab")==="esportes";
+if(sportsLabMode){
+ document.getElementById("console-subtitle").textContent="LABORATÓRIO ESPORTIVO | MESA DE TESTES";
+ const environment=document.getElementById("console-environment");
+ environment.textContent="LAB";
+ environment.title="Laboratório esportivo — sala isolada";
+}
+// Durante a fala, -18 dB apenas na programação do repórter.
+const talkDuckGain=Math.pow(10,-18/20);
+
+function updateReturnPermissions(room){
+ room.localParticipant.setTrackSubscriptionPermissions(false,
+  reporterReturns.flatMap(route=>{
+   const output=route.output;
+   if(output?.room!==room||!output.sid)return [];
+   return [{
+    participantIdentity:route.identity,
+    allowedTrackSids:[output.sid]
+   }];
+  })
+ );
+}
+
+function setReturnState(route,message,active=false){
+ route.button.title=message||"Enviar retorno ao repórter";
+ route.button.textContent=message==="FALHA NO RETORNO"?"RET !":"RET";
+ route.button.setAttribute("aria-label",route.button.title);
+ route.button.classList.toggle("active",active);
+ route.button.classList.toggle("blue",active);
+ route.button.setAttribute("aria-pressed",String(active));
+}
+
+function updateReturnVolume(route){
+ const output=route.output;
+ if(output){
+  output.gain.gain.setTargetAtTime(
+   output.sid&&route.enabled?Number(route.volume())/100*
+    (route.talk?.active?talkDuckGain:1):0,
+   cartContext.currentTime,.015
+  );
+ }
+}
+
+function updateReturnInput(route,stream){
+ const output=route.output;
+ if(!output)return;
+ output.input?.disconnect();
+ output.input=null;
+ if(stream){
+  output.input=cartContext.createMediaStreamSource(stream);
+  output.input.connect(output.gain);
+ }
+}
+
+document.addEventListener("studioreturnstopping",()=>{
+ reporterReturns.forEach(route=>updateReturnInput(route,null));
+});
+document.addEventListener("studioreturnready",()=>{
+ reporterReturns.forEach(route=>
+  updateReturnInput(route,studioReturnDestination.stream)
+ );
+});
+
+async function stopReporterReturn(route,room){
+ const output=route.output;
+ if(output?.room!==room)return;
+ updateReturnInput(route,null);
+ route.output=null;
+ cartGain.disconnect(output.gain);
+ output.gain.disconnect();
+ output.track.stop();
+ updateReturnPermissions(room);
+ if(room.state!=="disconnected"){
+  await room.localParticipant.unpublishTrack(output.track);
+ }
+}
+
+async function startReporterReturn(route,room,work){
+ await cartContext.resume();
+ if(route.work!==work||!returnRoomReady(route,room)||!wantsReporterOutput(route))return;
+
+ const gain=cartContext.createGain();
+ gain.gain.value=0;
+ const destination=cartContext.createMediaStreamDestination();
+ const track=destination.stream.getAudioTracks()[0];
+ const output={room,gain,destination,track,input:null,sid:null};
+ route.output=output;
+ track.addEventListener("ended",()=>{
+  if(route.output!==output)return;
+  endReporterTalk(route,"FALHA NA FAIXA TALK",false);
+  route.enabled=false;
+  setReturnState(route,"FALHA NO RETORNO");
+  stopReporterReturn(route,room).catch(console.error);
+ },{once:true});
+ // A cartucheira entra depois de MUTE, NO AR e fader, antes do MASTER.
+ cartGain.connect(gain);
+ gain.connect(destination);
+ updateReturnInput(route,studioReturnDestination?.stream);
+
+ const publication=await room.localParticipant.publishTrack(track,{
+  name:route.name,
+  source:window.LivekitClient.Track.Source.Microphone,
+  dtx:false,
+  red:false
+ });
+ if(route.output!==output){
+  if(room.state!=="disconnected")await room.localParticipant.unpublishTrack(track);
+  return;
+ }
+ if(!returnRoomReady(route,room)||!wantsReporterOutput(route)){
+  await stopReporterReturn(route,room);
+  return;
+ }
+ output.sid=publication.trackSid;
+ updateReturnPermissions(room);
+ updateReturnVolume(route);
+}
+
+function returnRoomReady(route,room){
+ return room===liveRoom01&&room?.state==="connected"&&
+  route.reception.enabled&&!route.reception.channel.hidden&&
+  room.remoteParticipants.has(route.identity);
+}
+
+function wantsReporterOutput(route){
+ return route.enabled||!!route.talk?.source;
+}
+
+function suspendReporterReturn(route,room,keepRet=false){
+ route.work=null;
+ endReporterTalk(route,undefined,false);
+ if(!keepRet)route.enabled=false;
+ setReturnState(route,route.enabled?"AGUARDANDO REPÓRTER":"",route.enabled);
+ return stopReporterReturn(route,room);
+}
+
+function syncReporterOutput(route,room){
+ if(route.work?.room!==room)route.work={room,tail:Promise.resolve()};
+ const work=route.work;
+ work.tail=work.tail.then(async()=>{
+  if(route.work!==work||!returnRoomReady(route,room))return;
+  if(wantsReporterOutput(route)){
+   if(!route.output)await startReporterReturn(route,room,work);
+   if(route.work!==work||!returnRoomReady(route,room))return;
+   const talk=route.talk;
+   if(talk?.source&&!talk.active&&route.output?.sid){
+    talk.source.connect(route.output.destination);
+    talk.active=true;
+    updateTalkButton(route,talkTestMode?"TOM DE TESTE":"FALANDO",true);
+   }
+   updateReturnVolume(route);
+   setReturnState(route,route.enabled?"RETORNO ENVIADO":"RETORNO DESLIGADO",route.enabled);
+  }else{
+   await stopReporterReturn(route,room);
+  }
+ }).catch(async error=>{
+  if(route.work!==work||!returnRoomReady(route,room))return;
+  endReporterTalk(route,"FALHA NO TALK",false);
+  if(!route.output?.sid){
+   route.enabled=false;
+   setReturnState(route,"FALHA NO RETORNO");
+   await stopReporterReturn(route,room).catch(console.error);
+  }
+  console.error("SONUSVOX RET/TALK",error);
+ });
+ return work.tail;
+}
+
+function updateTalkButton(route,message,active=false){
+ const button=route.talkButton;
+ button.textContent=active?message:message.startsWith("FALHA")?"TALK !":"TALK";
+ button.title=message;
+ button.classList.toggle("active",active);
+ button.classList.toggle("green",active);
+ button.setAttribute("aria-label",message);
+ button.setAttribute("aria-pressed",String(active));
+}
+
+function endReporterTalk(route,message="Pressione para falar",sync=true){
+ const talk=route.talk;
+ if(!talk)return;
+ route.talk=null;
+ talk.source?.disconnect();
+ talk.stream?.getTracks().forEach(track=>track.stop());
+ talk.oscillator?.stop();
+ talk.oscillator?.disconnect();
+ if(talk.checkContext)cartContext.removeEventListener("statechange",talk.checkContext);
+ updateReturnVolume(route);
+ updateTalkButton(route,message);
+ if(sync)syncReporterOutput(route,talk.room);
+}
+
+async function startReporterTalk(route,hold){
+ const room=liveRoom01;
+ if(!returnRoomReady(route,room)||reporterReturns.some(other=>other.talk))return;
+ const talk={room,hold,active:false};
+ route.talk=talk;
+ updateTalkButton(route,"ABRINDO TALK");
+ try{
+  await cartContext.resume();
+  if(route.talk!==talk)return;
+  if(!returnRoomReady(route,room))throw new Error("Repórter indisponível");
+  talk.checkContext=()=>{
+   if(cartContext.state!=="running")endReporterTalk(route,"FALHA NO ÁUDIO TALK");
+  };
+  cartContext.addEventListener("statechange",talk.checkContext);
+  if(talkTestMode){
+   const oscillator=cartContext.createOscillator();
+   oscillator.frequency.value=660;
+   const level=cartContext.createGain();
+   level.gain.value=.12;
+   oscillator.connect(level);
+   oscillator.start();
+   talk.oscillator=oscillator;
+   talk.source=level;
+  }else{
+   const deviceId=audioDevices.talk;
+   if(!deviceId||deviceId===audioDevices.input){
+    throw new Error("Selecione um microfone TALK dedicado no gerenciador ÁUDIO");
+   }
+   const stream=await navigator.mediaDevices.getUserMedia({
+    audio:{
+     deviceId:{exact:deviceId},echoCancellation:false,noiseSuppression:false,
+     autoGainControl:false,voiceIsolation:false
+    },
+    video:false
+   });
+   if(route.talk!==talk){
+    stream.getTracks().forEach(track=>track.stop());
+    return;
+   }
+   talk.stream=stream;
+   const track=stream.getAudioTracks()[0];
+   if(!returnRoomReady(route,room)||track?.readyState!=="live"||track.muted){
+    throw new Error("Microfone TALK indisponível");
+   }
+   for(const event of ["ended","mute"]){
+    track.addEventListener(event,()=>{
+     if(route.talk===talk)endReporterTalk(route,"FALHA NO MICROFONE TALK");
+    },{once:true});
+   }
+   talk.source=cartContext.createMediaStreamSource(stream);
+  }
+  await syncReporterOutput(route,room);
+ }catch(error){
+  if(route.talk===talk)endReporterTalk(route,"FALHA NO TALK — "+error.message);
+  console.error("SONUSVOX TALK",error);
+ }
+}
+
+function bindReporterTalk(route){
+ const button=route.talkButton;
+ button.style.touchAction="none";
+ updateTalkButton(route,"Pressione para falar");
+ const release=hold=>{
+  if(route.talk?.hold===hold)endReporterTalk(route);
+ };
+ button.onpointerdown=event=>{
+  if(!event.isPrimary||event.button!==0||route.talk)return;
+  event.preventDefault();
+  button.setPointerCapture(event.pointerId);
+  startReporterTalk(route,event.pointerId);
+ };
+ button.onpointerup=event=>release(event.pointerId);
+ button.onpointercancel=button.onpointerup;
+ button.onlostpointercapture=button.onpointerup;
+ button.onkeydown=event=>{
+  if(!["Space","Enter"].includes(event.code))return;
+  event.preventDefault();
+  if(!event.repeat)startReporterTalk(route,event.code);
+ };
+ button.onkeyup=event=>release(event.code);
+ button.onblur=()=>endReporterTalk(route);
+}
+
+function stopAllTalk(){
+ for(const route of reporterReturns)endReporterTalk(route);
+}
+
+function updateReturnControls(){
+ for(const route of reporterReturns){
+  const disabled=!returnRoomReady(route,liveRoom01);
+  route.button.disabled=disabled;
+  route.talkButton.disabled=disabled;
+ }
+}
+
+function bindReturnControls(route){
+ bindReporterTalk(route);
+ setReturnState(route,"");
+ route.button.disabled=true;
+ route.talkButton.disabled=true;
+ route.reception.channel.addEventListener("returnvolumechange",()=>updateReturnVolume(route));
+ route.button.onclick=()=>{
+  const room=liveRoom01;
+  if(!returnRoomReady(route,room))return;
+  route.enabled=!route.enabled;
+  setReturnState(route,route.enabled?"PUBLICANDO RETORNO":"RETORNO DESLIGADO",route.enabled);
+  updateReturnVolume(route);
+  return syncReporterOutput(route,room);
+ };
+}
+
+let liveRoom01=null;
+let liveBusy01=false;
+let observeLiveRoom01=()=>{};
+let preparingStudioConnection=false;
+const engineStatus=document.getElementById("engine-status");
+const engineLabels={
+ disconnected:"DESCONECTADO",connecting:"CONECTANDO",connected:"CONECTADO",
+ signalReconnecting:"RECONECTANDO",reconnecting:"RECONECTANDO"
+};
+
+function studioConnectionState(){
+ return liveRoom01?.state??(preparingStudioConnection?"connecting":"disconnected");
+}
+
+function showEngineStatus(){
+ const state=studioConnectionState();
+ const text="ENGINE: "+(engineLabels[state]??engineLabels.disconnected);
+ if(engineStatus.textContent!==text)engineStatus.textContent=text;
+}
+
+const liveChannels=Array.from(document.querySelectorAll(".channel.remote")).slice(0,4)
+ .map((channel,index)=>{
+  const number=String(index+1).padStart(2,"0");
+  const controls=Object.fromEntries(
+   ["connect","link","link-text","pfl","gain","fader","mute","onair","main-meter"]
+    .map(name=>[name,channel.querySelector("."+name)])
+  );
+  return {
+   channel,number,controls,identity:"reporter-teste-"+number,
+   enabled:false,publication:null,track:null,element:null,source:null,
+   trim:null,gain:null,analyser:null,samples:new Float32Array(2048),peak:0
+  };
+ });
+const liveChannelsByIdentity=new Map(liveChannels.map(route=>[route.identity,route]));
+const reporterReturns=liveChannels.map((reception,index)=>{
+ const {channel,identity,number}=reception;
+ const route={
+  reception,identity,name:"sonusvox-retorno-"+number,
+  button:channel.querySelector(".ret"),talkButton:channel.querySelector(".talk"),
+  volume:()=>v4Settings[index].returnVolume,
+  output:null,enabled:false,talk:null,work:null
+ };
+ reception.returnRoute=route;
+ bindReturnControls(route);
+ return route;
+});
+window.addEventListener("blur",stopAllTalk);
+window.addEventListener("pagehide",stopAllTalk);
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopAllTalk();
+});
+document.addEventListener("audiodevicessaved",stopAllTalk);
+navigator.mediaDevices?.addEventListener("devicechange",stopAllTalk);
+
+if(talkTestMode){
+ const testNotice=document.createElement("p");
+ testNotice.textContent="TALK EM TESTE — O canal selecionado envia um tom de 660 Hz enquanto pressionado.";
+ liveChannels[0].channel.appendChild(testNotice);
+}
+
+hasRemoteAudioOnAir=()=>liveChannels.some(route=>route.enabled&&route.gain?.gain.value>0.001);
+
+function showReception(route,label,online=false){
+ route.controls["link-text"].textContent=label;
+ route.controls.link.classList.toggle("connected",online);
+ route.controls.connect.textContent=route.enabled?"DESLIGAR LINK":"CONECTAR LIVEKIT";
+ route.controls.pfl.disabled=!online||!route.track;
+ if(!online)pflRemoveSource(route.controls.pfl);
+}
+
+function showRoomReception(){
+ for(const route of liveChannels){
+  if(!route.enabled){
+   showReception(route,"OFFLINE");
+  }else if(liveRoom01?.state==="connected"){
+   const present=liveRoom01.remoteParticipants.has(route.identity);
+   showReception(route,present?"ONLINE":"AGUARDANDO",present);
+  }
+ }
+}
+
+function clearReception(route){
+ pflRemoveSource(route.controls.pfl);
+ route.controls.pfl.disabled=true;
+ if(route.element){
+  route.element.pause();
+  route.track.detach(route.element);
+  route.element.srcObject=null;
+  route.element.remove();
+ }
+ route.source?.disconnect();
+ route.gain?.disconnect();
+ route.trim?.disconnect();
+ route.analyser?.disconnect();
+ Object.assign(route,{element:null,source:null,trim:null,gain:null,analyser:null,track:null,peak:0});
+ paint(route.controls["main-meter"],0);
+}
+
+function reconcileReception(route,participant){
+ const publications=participant?.trackPublications;
+ const next=route.enabled&&!route.channel.hidden&&publications?
+  ([...publications.values()].find(publication=>publication.kind==="audio")??null):null;
+ if(route.publication===next)return;
+ const previous=route.publication;
+ route.publication=next||null;
+ clearReception(route);
+ previous?.setSubscribed(false);
+ next?.setSubscribed(true);
+ if(next?.track)receiveAudio(next.track,next,participant);
+}
+
+function receiveAudio(track,publication,participant){
+ const route=liveChannelsByIdentity.get(participant.identity);
+ if(!route?.enabled||route.channel.hidden||route.publication!==publication||
+  track.kind!=="audio"||route.track===track)return;
+
+ clearReception(route);
+ initAudioEngine();
+ route.onDiagnosticTrack?.(track);
+ route.element=track.attach();
+ route.track=track;
+ route.element.style.display="none";
+ route.element.muted=true;
+ route.element.volume=0;
+ document.body.appendChild(route.element);
+ route.element.play().catch(error=>console.error("SONUSVOX RX PLAY",error));
+
+ route.source=cartContext.createMediaStreamSource(new MediaStream([track.mediaStreamTrack]));
+ route.trim=cartContext.createGain();
+ route.trim.gain.value=Math.pow(10,Number(route.controls.gain.value)/20);
+ route.gain=cartContext.createGain();
+ route.gain.gain.value=0;
+ route.analyser=cartContext.createAnalyser();
+ route.analyser.fftSize=2048;
+ route.source.connect(route.trim);
+ route.trim.connect(route.gain);
+ route.gain.connect(route.analyser);
+ route.analyser.connect(masterGain);
+ showRoomReception();
+}
+
+function updateReceptionLevels(){
+ for(const route of liveChannels){
+  if(!route.analyser)continue;
+  const {controls}=route;
+  const mute=controls.mute.classList.contains("active");
+  const on=controls.onair.classList.contains("active");
+  const active=route.enabled&&!route.channel.hidden&&liveRoom01?.state==="connected";
+  route.trim.gain.setTargetAtTime(
+   Math.pow(10,Number(controls.gain.value)/20),cartContext.currentTime,.015
+  );
+  route.gain.gain.setTargetAtTime(
+   active&&!mute&&on?Number(controls.fader.value)/80:0,cartContext.currentTime,.015
+  );
+  route.analyser.getFloatTimeDomainData(route.samples);
+  route.peak=0;
+  for(const sample of route.samples)route.peak=Math.max(route.peak,Math.abs(sample));
+  const db=20*Math.log10(Math.max(route.peak,0.000001));
+  paint(controls["main-meter"],Math.max(0,Math.min(26,Math.round((db+60)/60*26))));
+ }
+}
+setInterval(updateReceptionLevels,50);
+
+async function disableReception(route){
+ route.enabled=false;
+ reconcileReception(route,null);
+ showReception(route,"OFFLINE");
+ updateReturnControls();
+ if(liveRoom01)await suspendReporterReturn(route.returnRoute,liveRoom01);
+}
+
+function refreshConnectButtons(){
+ for(const route of liveChannels)route.controls.connect.disabled=liveBusy01;
+}
+
+for(const route of liveChannels){
+ const {channel,controls}=route;
+ channel.dataset.realAudio="true";
+ controls.pfl.title="Pré-escuta do Canal "+route.number;
+ controls.pfl.setAttribute("aria-pressed","false");
+ controls.pfl.onclick=()=>pflToggleSource(
+  controls.pfl,route.trim,"CANAL "+route.number+" SEM ÁUDIO"
+ );
+ pflButtons.add(controls.pfl);
+ controls.connect.onclick=()=>toggleReception(route);
+ showReception(route,"OFFLINE");
+}
+
+document.addEventListener("commerciallayoutchange",()=>{
+ for(const route of liveChannels){
+  if(route.channel.hidden&&route.enabled)disableReception(route).catch(console.error);
+ }
+ showRoomReception();
+});
+
+async function toggleReception(route, diagnostic=null){
+ if(liveBusy01||route.channel.hidden)return;
+ liveBusy01=true;
+ refreshConnectButtons();
+ let startedRoom=null;
+
+ try{
+  if(route.enabled){
+   await disableReception(route);
+   if(liveRoom01&&!liveChannels.some(channel=>channel.enabled))await liveRoom01.disconnect();
+   return;
+  }
+  route.enabled=true;
+  if(liveRoom01){
+   reconcileReception(route,liveRoom01.remoteParticipants.get(route.identity));
+   if(liveRoom01.state==="connected")showRoomReception();
+   else showReception(route,"RECONECTANDO");
+   return;
+  }
+  showReception(route,"CONECTANDO");
+  preparingStudioConnection=true;
+  showEngineStatus();
+
+  initAudioEngine();
+
+  await applyMasterDevice(diagnostic?.outputId ?? audioDevices.master);
+  await cartContext.resume();
+
+  const resposta=await fetch(
+   "/token/"+(sportsLabMode?"lab-esportes/":"")+"estudio"+(diagnostic?"?diagnostico=0336C":""),
+   {method:"POST",cache:"no-store",signal:diagnostic?.signal}
+  );
+
+  if(!resposta.ok){
+   throw new Error("API HTTP "+resposta.status);
+  }
+
+  const dados=await resposta.json();
+  if(diagnostic){
+   diagnostic.signal.throwIfAborted();
+   if(!dados.audioTicket)throw Error("Arquivo de áudio indisponível");
+   diagnostic.ticket=dados.audioTicket;
+  }
+  const station=dados.emissora??"laboratorio";
+  const sportsRoom="sonusvox-lab-esportivo"+(station==="laboratorio"?"":"--"+station);
+  if(sportsLabMode&&(!/^[a-z][a-z0-9-]{0,39}$/.test(station)||dados.sala!==sportsRoom)){
+   throw new Error("O token não pertence à sala do laboratório esportivo");
+  }
+
+  const LK=window.LivekitClient;
+
+  const room=new LK.Room();
+  startedRoom=room;
+  if(diagnostic)diagnostic.room=room;
+  liveRoom01=room;
+  preparingStudioConnection=false;
+  room.on(LK.RoomEvent.ConnectionStateChanged,()=>{
+   if(liveRoom01===room)showEngineStatus();
+  });
+  observeLiveRoom01(room,LK.RoomEvent);
+  // Fechar as assinaturas antes de publicar qualquer faixa de retorno.
+  updateReturnPermissions(room);
+
+  room.on(LK.RoomEvent.LocalTrackPublished,publication=>{
+   const route=reporterReturns.find(({output})=>
+    output?.room===room&&publication.track?.mediaStreamTrack===output.track
+   );
+   if(route?.output.sid){
+    route.output.sid=publication.trackSid;
+    updateReturnPermissions(room);
+   }
+  });
+
+  function updateParticipant(participant){
+   if(liveRoom01!==room)return;
+   const channel=liveChannelsByIdentity.get(participant.identity);
+   if(channel)reconcileReception(channel,participant);
+   showRoomReception();
+   updateReturnControls();
+  }
+  function restoreReception(){
+   for(const channel of liveChannels){
+    reconcileReception(channel,room.remoteParticipants.get(channel.identity));
+   }
+   showRoomReception();
+  }
+  room.on(LK.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
+   if(liveRoom01===room)receiveAudio(track,publication,participant);
+  });
+  room.on(LK.RoomEvent.TrackUnsubscribed,(track,publication,participant)=>{
+   if(liveRoom01!==room)return;
+   const channel=participant&&liveChannelsByIdentity.get(participant.identity);
+   if(channel?.track===track)clearReception(channel);
+  });
+  room.on(LK.RoomEvent.TrackPublished,(_,participant)=>updateParticipant(participant));
+  room.on(LK.RoomEvent.TrackUnpublished,(_,participant)=>updateParticipant(participant));
+  room.on(LK.RoomEvent.ParticipantConnected,participant=>{
+   if(liveRoom01!==room)return;
+   updateParticipant(participant);
+   const route=liveChannelsByIdentity.get(participant.identity)?.returnRoute;
+   if(route?.enabled)syncReporterOutput(route,room);
+  });
+  room.on(LK.RoomEvent.ParticipantDisconnected,participant=>{
+   if(liveRoom01!==room)return;
+   const channel=liveChannelsByIdentity.get(participant.identity);
+   if(channel){
+    reconcileReception(channel,null);
+    if(channel.enabled)showReception(channel,"AGUARDANDO");
+   }
+   if(channel)suspendReporterReturn(channel.returnRoute,room,true).catch(console.error);
+   updateReturnControls();
+  });
+  room.on(LK.RoomEvent.Disconnected,()=>{
+   if(liveRoom01!==room)return;
+   liveRoom01=null;
+   showEngineStatus();
+   for(const route of reporterReturns)suspendReporterReturn(route,room).catch(console.error);
+   updateReturnControls();
+   for(const channel of liveChannels){
+    channel.enabled=false;
+    channel.publication=null;
+    clearReception(channel);
+    showReception(channel,"OFFLINE");
+   }
+  });
+
+  const pauseReturn=()=>{
+   if(liveRoom01!==room)return;
+   for(const route of reporterReturns){
+    endReporterTalk(route,undefined,false);
+    if(!route.enabled)suspendReporterReturn(route,room).catch(console.error);
+   }
+   updateReturnControls();
+   for(const channel of liveChannels){
+    if(channel.enabled)showReception(channel,"RECONECTANDO");
+   }
+  };
+  room.on(LK.RoomEvent.SignalReconnecting,pauseReturn);
+  room.on(LK.RoomEvent.Reconnecting,pauseReturn);
+  room.on(LK.RoomEvent.Reconnected,()=>{
+   if(liveRoom01!==room)return;
+   updateReturnPermissions(room);
+   updateReturnControls();
+   for(const route of reporterReturns){
+    if(route.enabled)syncReporterOutput(route,room);
+   }
+   restoreReception();
+  });
+
+  await room.connect(dados.url,dados.token,{autoSubscribe:false});
+  if(diagnostic?.signal.aborted){await room.disconnect();return;}
+  if(liveRoom01!==room)return;
+  updateReturnPermissions(room);
+  if(liveChannels.some(channel=>channel.enabled))restoreReception();
+  else await room.disconnect();
+
+ }catch(error){
+  if(startedRoom&&liveRoom01===startedRoom){
+   await startedRoom.disconnect().catch(console.error);
+   if(liveRoom01===startedRoom)liveRoom01=null;
+  }
+  route.enabled=false;
+  reconcileReception(route,null);
+  showReception(route,"FALHA");
+  console.error("SONUSVOX CH"+route.number,error);
+ }finally{
+  preparingStudioConnection=false;
+  showEngineStatus();
+  liveBusy01=false;
+  refreshConnectButtons();
+  updateReturnControls();
+ }
+}
+
+</script>
+
+<script id="sonusvox-connection-quality">
+
+const connectionQualityLabels={
+ excellent:"Ótima",good:"Boa",poor:"Ruim",lost:"Perdida"
+};
+
+function readIncomingAudioStats(report,previous){
+ const samples=report?[...report.values()]:[];
+ const audio=samples.find(sample=>sample.type==="inbound-rtp"&&
+  (sample.kind??sample.mediaType)==="audio");
+ const transport=report?.get(audio?.transportId)||
+  samples.find(sample=>sample.type==="transport"&&sample.selectedCandidatePairId);
+ const pair=transport?.selectedCandidatePairId?
+  report.get(transport.selectedCandidatePairId):
+  samples.find(sample=>sample.type==="candidate-pair"&&sample.selected===true);
+ const valid=value=>Number.isFinite(value)&&value>=0;
+ const received=audio?.packetsReceived-previous?.packetsReceived;
+ const lost=audio?.packetsLost-previous?.packetsLost;
+ const comparable=audio&&previous&&audio.id===previous.id&&
+  audio.ssrc===previous.ssrc&&audio.timestamp>previous.timestamp;
+
+ return {
+  audio,
+  rtt:pair?.type==="candidate-pair"&&valid(pair.currentRoundTripTime)?
+   pair.currentRoundTripTime*1000:null,
+  jitter:valid(audio?.jitter)?audio.jitter*1000:null,
+  loss:comparable&&valid(received)&&valid(lost)&&received+lost>0?
+   lost/(received+lost)*100:null
+ };
+}
+
+function monitorConnectionQuality(room,events,identity,getTrack,now=()=>performance.now()){
+ let state=room.state;
+ let connectedSince=null;
+ let connectedTime=null;
+ let reconnects=0;
+ let lastReconnect=null;
+ let lastAttempt=null;
+ let track=null;
+ let sample=null;
+ let pending=null;
+
+ function clearStats(){
+  sample=null;
+  pending=null;
+  lastAttempt=null;
+ }
+ function connected(){
+  state="connected";
+  connectedTime??=0;
+  connectedSince??=now();
+ }
+ function leaveConnected(nextState){
+  if(connectedSince!==null)connectedTime+=now()-connectedSince;
+  connectedSince=null;
+  state=nextState;
+  clearStats();
+ }
+ function reconnecting(){
+  if(state!=="connected")return;
+  reconnects++;
+  lastReconnect="Em andamento";
+  leaveConnected("reconnecting");
+ }
+
+ room.on(events.Connected,connected);
+ room.on(events.SignalReconnecting,reconnecting);
+ room.on(events.Reconnecting,reconnecting);
+ room.on(events.Reconnected,()=>{
+  if(state==="reconnecting")lastReconnect="Restabelecida";
+  connected();
+ });
+ room.on(events.Disconnected,()=>{
+  if(state==="reconnecting")lastReconnect="Encerrada sem reconectar";
+  leaveConnected("disconnected");
+  room=null;
+ });
+ if(state==="connected")connected();
+
+ async function poll(){
+  const currentTrack=getTrack();
+  if(currentTrack!==track){
+   track=currentTrack;
+   clearStats();
+  }
+  if(state!=="connected"||!track?.getRTCStatsReport||pending||
+   (lastAttempt!==null&&now()-lastAttempt<3000))return;
+  lastAttempt=now();
+  const request={};
+  pending=request;
+  try{
+   const report=await currentTrack.getRTCStatsReport();
+   if(pending===request&&currentTrack===getTrack()){
+    sample=readIncomingAudioStats(report,sample?.audio);
+   }
+  }catch{
+   if(pending===request)sample=null;
+  }finally{
+   if(pending===request)pending=null;
+  }
+ }
+
+ return {
+  poll,
+  snapshot(){
+   const active=state==="connected";
+   const reporter=active?room.remoteParticipants.get(identity):null;
+   const metrics=active&&track===getTrack()?sample:null;
+   return {
+    reporterQuality:reporter?.connectionQuality,
+    studioQuality:active?room.localParticipant.connectionQuality:null,
+    rtt:metrics?.rtt,
+    jitter:metrics?.jitter,
+    loss:metrics?.loss,
+    connectedTime:active?connectedTime+now()-connectedSince:connectedTime,
+    reconnects,
+    lastReconnect
+   };
+  }
+ };
+}
+
+</script>
+
+<script id="sonusvox-rx-diagnostic">
+
+const rxDiag=document.createElement("div");
+rxDiag.id="rx-diagnostic";
+
+const rxDiagToggle=document.getElementById("rx-diagnostic-toggle");
+rxDiagToggle.onclick=()=>{
+ const open=rxDiag.classList.toggle("visible");
+ rxDiagToggle.setAttribute("aria-expanded",String(open));
+};
+
+rxDiag.style.cssText=
+ "position:fixed;bottom:10px;left:10px;"+
+ "background:#102533;color:#fff;padding:12px;"+
+ "z-index:99999;font:13px monospace;"+
+ "border:1px solid #459b80;white-space:pre-line;"+
+ "max-width:calc(100vw - 20px);max-height:calc(100dvh - 60px);overflow:auto";
+
+document.body.appendChild(rxDiag);
+
+for(const route of liveChannels){
+ const indicator=document.createElement("span");
+ indicator.className="connection-quality";
+ indicator.textContent="Q: N/D";
+ route.controls.link.appendChild(indicator);
+ route.qualityIndicator=indicator;
+}
+observeLiveRoom01=(room,events)=>{
+ for(const route of liveChannels){
+  route.qualityMonitor=monitorConnectionQuality(room,events,route.identity,()=>route.track);
+ }
+};
+
+const metricText=(value,unit)=>value==null?"N/D":value.toFixed(1)+" "+unit;
+const qualityText=value=>connectionQualityLabels[value]??"N/D";
+
+function channelDiagnostic(route,quality){
+ const track=route.track?.mediaStreamTrack;
+ return [
+  "DIAGNOSTICO CH "+route.number,
+  "Link: "+route.controls["link-text"].textContent,
+  "Track recebido: "+(track?"SIM":"NAO"),
+  "Track estado: "+(track?.readyState||"-"),
+  "Track muted: "+(track?.muted??"-"),
+  "Track enabled: "+(track?.enabled??"-"),
+  "Pico: "+route.peak.toFixed(6),
+  "Qualidade LiveKit — repórter: "+qualityText(quality?.reporterQuality),
+  "RTT ICE ida e volta (estúdio ↔ LiveKit): "+metricText(quality?.rtt,"ms"),
+  "Jitter de recepção: "+metricText(quality?.jitter,"ms"),
+  "Perda de recepção no intervalo: "+metricText(quality?.loss,"%")
+ ].join("\n");
+}
+
+setInterval(()=>{
+ const visible=rxDiag.classList.contains("visible");
+ const details=[];
+ for(const route of liveChannels){
+  if(route.channel.hidden)continue;
+  if(route.enabled)route.qualityMonitor?.poll();
+  const quality=route.enabled?route.qualityMonitor?.snapshot():null;
+  const label=qualityText(quality?.reporterQuality);
+  const indicator=route.qualityIndicator;
+  if(indicator.textContent!=="Q: "+label){
+   indicator.textContent="Q: "+label;
+   indicator.dataset.quality=quality?.reporterQuality??"unknown";
+   indicator.title="Qualidade LiveKit do REPORTER "+route.number+": "+label;
+  }
+  if(visible)details.push(channelDiagnostic(route,quality));
+ }
+ if(!visible)return;
+ const session=liveChannels[0].qualityMonitor?.snapshot();
+ rxDiag.textContent=[
+  "LiveKit: "+studioConnectionState(),
+  "AudioContext: "+(cartContext?.state||"inativo"),
+  "Qualidade LiveKit — estúdio: "+qualityText(session?.studioQuality),
+  "Tempo conectado na sessão: "+(session?.connectedTime==null?
+   "N/D":Math.floor(session.connectedTime/1000)+" s"),
+  "Ciclos de reconexão na sessão: "+(session?.reconnects??"N/D"),
+  "Última reconexão: "+(session?.lastReconnect??"N/D"),
+  "",
+  details.join("\n\n")
+ ].join("\n");
+},500);
+
+</script>
+<script type="module">
+const panel=sportsLabMode?document.createElement("div"):null;
+if(panel){
+  panel.id="diagnostico-mesa";
+  panel.style.cssText="position:fixed;right:6px;bottom:6px;z-index:2147483640;color:white;background:#102231";
+  panel.textContent="Diagnóstico · Mesa — carregando…";
+  document.body.append(panel);
+ }
+if (sportsLabMode) {
+  import("./diagnostico_033_6c.mjs?v=reinicio1").then(async diag => {
+    if(new URLSearchParams(location.search).get("diagnostico")==="0336C"){
+      const {prepare}=await import("./audio_033_6c.mjs?v=reinicio1");
+      return prepare(panel,diag,{
+        route:liveChannels[0],busy:()=>liveBusy01||liveRoom01||liveChannels.some(r=>r.enabled),
+        init:()=>{initAudioEngine();return cartContext;},master:()=>masterGain,
+        open:d=>toggleReception(liveChannels[0],d)
+      });
+    }
+    diag.install("Mesa", () => ({
+    context:cartContext,
+    points:[
+      ...liveChannels.map(r=>({k:"B"+r.number,source:r.source,track:r.track})),
+      {k:"C",source:masterGain}
+    ]
+  }),undefined,panel);
+  }).catch(error=>{
+    panel.textContent="Diagnóstico · Mesa — falha ao carregar ("+error.name+")";
+    console.error("Diagnóstico da mesa indisponível",error);
+  });
+}
+</script>
+</body>
+</html>

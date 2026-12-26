@@ -1,0 +1,248 @@
+---
+
+### Arquivo 2: `reporter.html` (Copie tudo desta caixa e salve no `reporter.html`)
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1118">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>SONUSVOX · Repórter Broadcast</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#0b1118;color:#f1f5f9;min-height:100vh;display:flex;justify-content:center;padding:16px}
+  .wrap{width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px}
+  .card{background:#131c26;border:1px solid #253445;border-radius:16px;padding:16px}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:46px;height:46px;border-radius:10px}
+  .brand h1{font-size:15px;font-weight:800;letter-spacing:.5px}
+  .brand p{font-size:12px;color:#38bdf8;margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#1e293b;color:#94a3b8}
+  .pill.on{background:#064e3b;color:#34d399}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  label{display:block;font-size:11px;font-weight:700;color:#8fa3b8;letter-spacing:.6px;margin-bottom:6px;text-transform:uppercase}
+  select,input{width:100%;padding:13px;border-radius:10px;border:1px solid #253445;background:#0b1118;color:#fff;font-size:15px;margin-bottom:12px}
+  .btn{width:100%;padding:15px;border-radius:12px;border:none;font-size:15px;font-weight:800;cursor:pointer;background:#10b981;color:#042218}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn.red{background:#ef4444;color:#fff}
+  .btn.sec{background:#1e293b;color:#f1f5f9;border:1px solid #334155}
+  .btn.warn{background:#f59e0b;color:#1f1300}
+  .err{color:#f87171;font-size:13px;font-weight:700;margin-top:8px;text-align:center}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .st{background:#0b1118;border:1px solid #253445;border-radius:10px;padding:8px 4px}
+  .st span{display:block;font-size:10px;color:#8fa3b8}
+  .st b{font-size:13px;color:#38bdf8}
+  .vu-box{margin-top:12px}
+  .vu-hdr{display:flex;justify-content:space-between;font-size:11px;color:#8fa3b8;margin-bottom:4px}
+  .vu{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:14px;background:#0b1118;padding:2px;border-radius:6px;border:1px solid #253445}
+  .seg{background:#1e293b;border-radius:2px}
+  .seg.g{background:#10b981}
+  .seg.a{background:#f59e0b}
+  .seg.r{background:#ef4444}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .mbtn{padding:10px;border-radius:8px;border:1px solid #253445;background:#0b1118;color:#94a3b8;font-weight:800;font-size:12px;cursor:pointer}
+  .mbtn.act{background:#38bdf8;color:#06131d;border-color:#38bdf8}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="hdr">
+      <div class="brand">
+        <img src="/icone.png" alt="SONUSVOX">
+        <div>
+          <h1>SONUSVOX BROADCAST</h1>
+          <p id="sub">Unidade Móvel · Áudio IP</p>
+        </div>
+      </div>
+      <div id="pill" class="pill"><span class="dot"></span><span id="ptxt">OFFLINE</span></div>
+    </div>
+  </div>
+
+  <div id="loginBox" class="card">
+    <label>SELECIONE SEU CANAL</label>
+    <select id="chSel">
+      <option value="1">CH 01 · Repórter 01</option>
+      <option value="2">CH 02 · Repórter 02</option>
+      <option value="3">CH 03 · Repórter 03</option>
+      <option value="4">CH 04 · Repórter 04</option>
+    </select>
+    <label>PIN DE ACESSO DA EMISSORA</label>
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="••••">
+    <button id="btnConn" class="btn">CONECTAR AO ESTÚDIO</button>
+    <div id="errTxt" class="err"></div>
+  </div>
+
+  <div id="liveBox" class="card hide">
+    <div class="stats">
+      <div class="st"><span>RTT</span><b id="mRtt">-- ms</b></div>
+      <div class="st"><span>Jitter</span><b id="mJit">-- ms</b></div>
+      <div class="st"><span>Perda</span><b id="mLos">0%</b></div>
+      <div class="st"><span>Rede</span><b id="mQua">ÓTIMA</b></div>
+    </div>
+
+    <div class="vu-box">
+      <div class="vu-hdr"><span>MICROFONE — TX</span><span id="txDb">-60 dB</span></div>
+      <div id="vuTx" class="vu"></div>
+    </div>
+
+    <div class="vu-box">
+      <div class="vu-hdr"><span>RETORNO — RX</span><span id="rxDb">-60 dB</span></div>
+      <div id="vuRx" class="vu"></div>
+    </div>
+
+    <div class="grid2">
+      <button id="bMut" class="btn">MIC ABERTO</button>
+      <button id="bRet" class="btn warn">RETORNO ON</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="vu-hdr"><span>VOLUME DO RETORNO</span><span id="rPct">85%</span></div>
+      <input id="rSl" type="range" min="0" max="100" value="85" style="margin:0">
+    </div>
+
+    <div style="margin-top:12px">
+      <label>PERFIL DE ÁUDIO</label>
+      <div class="modes">
+        <button class="mbtn" data-m="sport">SPORT</button>
+        <button class="mbtn act" data-m="voz">VOZ</button>
+        <button class="mbtn" data-m="musica">MÚSICA</button>
+      </div>
+    </div>
+
+    <button id="btnDisc" class="btn red" style="margin-top:14px">DESCONECTAR · <span id="tmr">00:00:00</span></button>
+  </div>
+</div>
+
+<audio id="rxA" autoplay playsinline></audio>
+<script>/*SDK_AQUI*/</script>
+<script>
+const $ = id => document.getElementById(id);
+let rm = null, mut = false, ret = true, sc = 0, iv = null, ac = null, txAn = null, rxAn = null, wakeLock = null;
+
+function initVu(el) {
+  el.innerHTML = "";
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement("div");
+    s.className = "seg";
+    el.appendChild(s);
+  }
+}
+initVu($("vuTx"));
+initVu($("vuRx"));
+
+function drawVu(el, lbl, an) {
+  if (!an) return;
+  const buf = new Uint8Array(an.frequencyBinCount);
+  an.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const v = (buf[i] - 128) / 128;
+    sum += v * v;
+  }
+  const rms = Math.sqrt(sum / buf.length);
+  const n = Math.min(24, Math.round(rms * 65));
+  const db = rms < 0.002 ? -60 : Math.max(-60, Math.round(20 * Math.log10(rms)));
+  lbl.textContent = db + " dB";
+  const segs = el.children;
+  for (let i = 0; i < 24; i++) {
+    segs[i].className = "seg" + (i < n ? (i < 17 ? " g" : i < 21 ? " a" : " r") : "");
+  }
+}
+
+setInterval(() => {
+  drawVu($("vuTx"), $("txDb"), txAn);
+  drawVu($("vuRx"), $("rxDb"), rxAn);
+}, 70);
+
+const urlCh = new URLSearchParams(location.search).get("ch");
+if (urlCh && ["1","2","3","4"].includes(urlCh)) $("chSel").value = urlCh;
+
+$("btnConn").onclick = async () => {
+  const ch = $("chSel").value;
+  const pin = $("pinIn").value.trim();
+  const er = $("errTxt");
+  if (!pin) { er.textContent = "Digite o PIN de acesso da emissora."; return; }
+  $("btnConn").disabled = true;
+  er.textContent = "Conectando canal " + ch + "...";
+  try {
+    const res = await fetch(`/token/reporter/${ch}?pin=${encodeURIComponent(pin)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Falha de autenticação");
+
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 }
+    });
+    const txSrc = ac.createMediaStreamSource(stream);
+    txAn = ac.createAnalyser();
+    txAn.fftSize = 256;
+    txSrc.connect(txAn);
+
+    rm = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+    rm.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === "audio") {
+        const el = $("rxA");
+        track.attach(el);
+        el.volume = ret ? $("rSl").value / 100 : 0;
+        if (track.mediaStream) {
+          const rxSrc = ac.createMediaStreamSource(track.mediaStream);
+          rxAn = ac.createAnalyser();
+          rxAn.fftSize = 256;
+          rxSrc.connect(rxAn);
+        }
+      }
+    });
+
+    await rm.connect(data.url, data.token);
+    await rm.localParticipant.publishTrack(stream.getAudioTracks()[0], {
+      audioPreset: LivekitClient.AudioPresets.musicHighQualityStereo,
+      dtx: false
+    });
+
+    if ("wakeLock" in navigator) {
+      try { wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {}
+    }
+
+    $("loginBox").classList.add("hide");
+    $("liveBox").classList.remove("hide");
+    $("sub").textContent = "Repórter 0" + ch + " · Ao Vivo";
+    $("pill").classList.add("on");
+    $("ptxt").textContent = "AO VIVO";
+    sc = 0;
+    iv = setInterval(() => {
+      sc++;
+      const h = String(Math.floor(sc / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sc % 3600) / 60)).padStart(2, "0");
+      const s = String(sc % 60).padStart(2, "0");
+      $("tmr").textContent = `${h}:${m}:${s}`;
+      const q = rm && rm.localParticipant ? rm.localParticipant.connectionQuality : "";
+      if (q) $("mQua").textContent = q === "excellent" ? "ÓTIMA" : q === "good" ? "BOA" : "OSCILANDO";
+    }, 1000);
+  } catch (e) {
+    $("btnConn").disabled = false;
+    er.textContent = e && e.message ? e.message : "Erro ao conectar";
+  }
+};
+
+$("bMut").onclick = async () => {
+  if (!rm) return;
+  mut = !mut;
+  await rm.localParticipant.setMicrophoneEnabled(!mut);
+  $("bMut").className = mut ? "btn red" : "btn";
+  $("bMut").textContent = mut ? "MIC MUTADO" : "MIC ABERTO";
+};
+
+$("bRet").onclick = () => {
+  ret = !ret;
+  $("bRet").className = ret ? "btn sec" : "btn warn";
+  $("bRet").textContent = ret ? "RETORNO ON" : "RETORNO OFF";
+  $("rxA").volume = ret ? $("rSl").value / 100 : 0;
+};
