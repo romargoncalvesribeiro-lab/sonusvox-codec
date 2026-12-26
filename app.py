@@ -61,9 +61,7 @@ def criar_jwt(identidade: str, nome: str, sala: str) -> str:
 
 def ler_sdk() -> str:
     sdk_file = BASE / "livekit-client-2.25.0.umd.js"
-    if sdk_file.exists():
-        return sdk_file.read_text(encoding="utf-8")
-    return ""
+    return sdk_file.read_text(encoding="utf-8") if sdk_file.exists() else ""
 
 @app.get("/logo.png")
 async def get_logo():
@@ -88,20 +86,11 @@ async def mesa_estudio(radio: dict = Depends(verificar_radio)):
 @app.get("/reporter")
 async def tela_reporter():
     html = (BASE / "reporter.html").read_text(encoding="utf-8")
-    sdk = ler_sdk()
-    return HTMLResponse(html.replace("/*SDK_AQUI*/", sdk))
+    return HTMLResponse(html.replace("/*SDK_AQUI*/", ler_sdk()))
 
 @app.get("/manifest.json")
 async def manifest_pwa():
-    return JSONResponse({
-        "id": "/reporter", "name": "SONUSVOX Broadcast", "short_name": "SonusVox",
-        "start_url": "/reporter", "scope": "/", "display": "standalone",
-        "background_color": "#0b1118", "theme_color": "#0b1118",
-        "icons": [
-            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-            {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
-        ]
-    })
+    return JSONResponse({"id": "/reporter", "name": "SONUSVOX Broadcast", "short_name": "SonusVox", "start_url": "/reporter", "scope": "/", "display": "standalone", "background_color": "#0b1118", "theme_color": "#0b1118", "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]})
 
 @app.get("/sw.js")
 async def service_worker():
@@ -129,20 +118,29 @@ ST = "<style>body{background:#0b1118;color:#f1f5f9;font-family:system-ui;max-wid
 
 @app.get("/ativar")
 async def f_at(msg: str = ""):
-    return HTMLResponse(f"<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>{ST}</head><body><div class='c'><img src='/logo.png' style='height:52px;border-radius:8px;margin-bottom:8px'><h2>Ativar Emissora · Easy Codec SONUSVOX</h2><p style='color:#ef4444;font-weight:700'>{msg}</p><form method='post' action='/ativar' style='display:flex;flex-direction:column;gap:10px'><label>1. Código de Ativação (enviado por e-mail):</label><input name='codigo' placeholder='Ex: ATIVAR-1234' required><label>2. Crie o Usuário de Login da Mesa do Estúdio:</label><input name='usuario' placeholder='Ex: radionovidade (sem espaços)' required><label>3. Crie a Senha da Mesa do Estúdio:</label><input name='senha' type='password' placeholder='Escolha uma senha' required><label>4. Crie o PIN numérico dos Celulares dos Repórteres:</label><input name='pin' inputmode='numeric' placeholder='Ex: 4821 (4 a 6 números)' required><button style='margin-top:8px;padding:13px'>SALVAR E LIBERAR SISTEMA</button></form></div></body></html>")
+    return HTMLResponse(f"<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>{ST}</head><body><div class='c'><img src='/logo.png' style='height:52px;border-radius:8px;margin-bottom:8px'><h2>Ativar Emissora · Easy Codec SONUSVOX</h2><p style='color:#ef4444;font-weight:700'>{msg}</p><form method='post' action='/ativar' style='display:flex;flex-direction:column;gap:10px'><label>1. Código de Ativação:</label><input name='codigo' placeholder='Ex: ATIVAR-1234' required><label>2. Usuário da Mesa:</label><input name='usuario' placeholder='Ex: radionovidade' required><label>3. Senha da Mesa:</label><input name='senha' type='password' required><label>4. PIN dos Repórteres:</label><input name='pin' inputmode='numeric' placeholder='Ex: 4821' required><button style='margin-top:8px;padding:13px'>SALVAR E LIBERAR SISTEMA</button></form></div></body></html>")
 
 @app.post("/ativar")
 async def s_at(codigo: str = Form(...), usuario: str = Form(...), senha: str = Form(...), pin: str = Form(...)):
-    u_limpo = usuario.strip().lower().replace(" ", "")
-    s_limpa = senha.strip()
-    p_limpo = pin.strip()
+    u_limpo, s_limpa, p_limpo = usuario.strip().lower().replace(" ", ""), senha.strip(), pin.strip()
     with db() as c:
         r = c.execute("SELECT * FROM radios WHERE codigo_ativacao=? AND codigo_ativacao!=''", (codigo.strip(),)).fetchone()
         if not r:
-            return RedirectResponse("/ativar?msg=Codigo+de+ativacao+invalido+ou+ja+utilizado", status_code=303)
+            return RedirectResponse("/ativar?msg=Codigo+invalido", status_code=303)
         if c.execute("SELECT 1 FROM radios WHERE pin=? AND slug!=?", (p_limpo, r["slug"])).fetchone():
-            return RedirectResponse("/ativar?msg=Este+PIN+ja+esta+em+uso+por+outra+emissora.+Escolha+outro+numero.", status_code=303)
+            return RedirectResponse("/ativar?msg=PIN+ja+em+uso", status_code=303)
         try:
             c.execute("UPDATE radios SET usuario=?,senha=?,pin=?,codigo_ativacao='' WHERE slug=?", (u_limpo, s_limpa, p_limpo, r["slug"]))
         except sqlite3.IntegrityError:
-            return RedirectResponse("/ativar?msg=Este+usuario+ja+existe.+Escolha+outro.", status_code=303)
+            return RedirectResponse("/ativar?msg=Usuario+ja+existe", status_code=303)
+    h = "https://sonusvox.com.br"
+    return HTMLResponse(f"<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>{ST}</head><body><div class='c'><img src='/logo.png' style='height:52px;border-radius:8px;margin-bottom:8px'><h2 style='color:#10b981'>Emissora Ativada!</h2><div class='box'><b>MESA DO ESTÚDIO:</b> {h}<br>Usuário: <b>{u_limpo}</b> | Senha: <b>{s_limpa}</b><br><br><b>CELULARES REPÓRTERES:</b> {h}/reporter<br>PIN: <b>{p_limpo}</b></div><a href='/'><button style='width:100%;padding:14px'>ABRIR MESA AGORA</button></a></div></body></html>")
+
+@app.get("/admin")
+async def p_adm(_: str = Depends(verificar_admin)):
+    with db() as c:
+        rows = c.execute("SELECT * FROM radios ORDER BY expira_em DESC").fetchall()
+    tr = ""
+    for r in rows:
+        cod = r["codigo_ativacao"] or ""
+        bm = f"<button type='button' class='b1' onclick=\"copiarEmail('{r['nome']}','{cod}')\">E-mail</button> " if cod else ""
