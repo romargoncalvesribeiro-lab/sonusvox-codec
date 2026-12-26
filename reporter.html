@@ -82,155 +82,55 @@
       <div class="st"><span>Perda</span><b id="mLos">0%</b></div>
       <div class="st"><span>Rede</span><b id="mQua">ÓTIMA</b></div>
     </div>
-
-    <div class="vu-box">
-      <div class="vu-hdr"><span>MICROFONE — TX</span><span id="txDb">-60 dB</span></div>
-      <div id="vuTx" class="vu"></div>
-    </div>
-
-    <div class="vu-box">
-      <div class="vu-hdr"><span>RETORNO — RX</span><span id="rxDb">-60 dB</span></div>
-      <div id="vuRx" class="vu"></div>
-    </div>
-
-    <div class="grid2">
-      <button type="button" id="bMut" class="btn">MIC ABERTO</button>
-      <button type="button" id="bRet" class="btn warn">RETORNO ON</button>
-    </div>
-
-    <div style="margin-top:12px">
-      <div class="vu-hdr"><span>VOLUME DO RETORNO</span><span id="rPct">85%</span></div>
-      <input id="rSl" type="range" min="0" max="100" value="85" style="margin:0">
-    </div>
-
-    <div style="margin-top:12px">
-      <label>PERFIL DE ÁUDIO</label>
-      <div class="modes">
-        <button type="button" class="mbtn" data-m="sport">SPORT</button>
-        <button type="button" class="mbtn act" data-m="voz">VOZ</button>
-        <button type="button" class="mbtn" data-m="musica">MÚSICA</button>
-      </div>
-    </div>
-
+    <div class="vu-box"><div class="vu-hdr"><span>MICROFONE — TX</span><span id="txDb">-60 dB</span></div><div id="vuTx" class="vu"></div></div>
+    <div class="vu-box"><div class="vu-hdr"><span>RETORNO — RX</span><span id="rxDb">-60 dB</span></div><div id="vuRx" class="vu"></div></div>
+    <div class="grid2"><button type="button" id="bMut" class="btn">MIC ABERTO</button><button type="button" id="bRet" class="btn warn">RETORNO ON</button></div>
+    <div style="margin-top:12px"><div class="vu-hdr"><span>VOLUME DO RETORNO</span><span id="rPct">85%</span></div><input id="rSl" type="range" min="0" max="100" value="85" style="margin:0"></div>
+    <div style="margin-top:12px"><label>PERFIL DE ÁUDIO</label><div class="modes"><button type="button" class="mbtn" data-m="sport">SPORT</button><button type="button" class="mbtn act" data-m="voz">VOZ</button><button type="button" class="mbtn" data-m="musica">MÚSICA</button></div></div>
     <button type="button" id="btnDisc" class="btn red" style="margin-top:14px">DESCONECTAR · <span id="tmr">00:00:00</span></button>
   </div>
 </div>
 
 <audio id="rxA" autoplay playsinline></audio>
-<script src="https://jsdelivr.net"></script>
+<script>/*SDK_AQUI*/</script>
 <script>
 const $ = id => document.getElementById(id);
 let rm = null, mut = false, ret = true, sc = 0, iv = null, ac = null, txAn = null, rxAn = null, wakeLock = null;
-
-function initVu(el) {
-  el.innerHTML = "";
-  for (let i = 0; i < 24; i++) {
-    const s = document.createElement("div");
-    s.className = "seg";
-    el.appendChild(s);
-  }
-}
-initVu($("vuTx"));
-initVu($("vuRx"));
-
-function drawVu(el, lbl, an) {
-  if (!an) return;
-  const buf = new Uint8Array(an.frequencyBinCount);
-  an.getByteTimeDomainData(buf);
-  let sum = 0;
-  for (let i = 0; i < buf.length; i++) {
-    const v = (buf[i] - 128) / 128;
-    sum += v * v;
-  }
-  const rms = Math.sqrt(sum / buf.length);
-  const n = Math.min(24, Math.round(rms * 65));
-  const db = rms < 0.002 ? -60 : Math.max(-60, Math.round(20 * Math.log10(rms)));
-  lbl.textContent = db + " dB";
-  const segs = el.children;
-  for (let i = 0; i < 24; i++) {
-    segs[i].className = "seg" + (i < n ? (i < 17 ? " g" : i < 21 ? " a" : " r") : "");
-  }
-}
-
-setInterval(() => {
-  drawVu($("vuTx"), $("txDb"), txAn);
-  drawVu($("vuRx"), $("rxDb"), rxAn);
-}, 70);
-
-const urlCh = new URLSearchParams(location.search).get("ch");
-if (urlCh && ["1","2","3","4"].includes(urlCh)) $("chSel").value = urlCh;
-
-$("btnConn").onclick = async () => {
-  const ch = $("chSel").value;
-  const pin = $("pinIn").value.trim();
-  const er = $("errTxt");
-  if (!pin) { er.textContent = "Digite o PIN de acesso da emissora."; return; }
-  $("btnConn").disabled = true;
-  er.textContent = "1/3 Validando PIN...";
-  try {
-    if (typeof LivekitClient === "undefined") throw new Error("Motor de áudio ainda carregando. Aguarde 3s e tente de novo.");
-    const res = await fetch(`/token/reporter/${ch}?pin=${encodeURIComponent(pin)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "PIN incorreto");
-
-    er.textContent = "2/3 Abrindo microfone...";
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 }
-    });
-    const txSrc = ac.createMediaStreamSource(stream);
-    txAn = ac.createAnalyser();
-    txAn.fftSize = 256;
-    txSrc.connect(txAn);
-
-    er.textContent = "3/3 Conectando ao estúdio...";
-    rm = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
-    rm.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind === "audio") {
-        const el = $("rxA");
-        track.attach(el);
-        el.volume = ret ? $("rSl").value / 100 : 0;
-        if (track.mediaStream) {
-          const rxSrc = ac.createMediaStreamSource(track.mediaStream);
-          rxAn = ac.createAnalyser();
-          rxAn.fftSize = 256;
-          rxSrc.connect(rxAn);
-        }
-      }
-    });
-
-    await rm.connect(data.url, data.token);
-    await rm.localParticipant.publishTrack(stream.getAudioTracks()[0], {
-      audioPreset: LivekitClient.AudioPresets.musicHighQualityStereo,
-      dtx: false
-    });
-
-    if ("wakeLock" in navigator) {
-      try { wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {}
-    }
-
-    $("loginBox").classList.add("hide");
-    $("liveBox").classList.remove("hide");
-    $("sub").textContent = "Repórter 0" + ch + " · Ao Vivo";
-    $("pill").classList.add("on");
-    $("ptxt").textContent = "AO VIVO";
-    sc = 0;
-    iv = setInterval(() => {
-      sc++;
-      const h = String(Math.floor(sc / 3600)).padStart(2, "0");
-      const m = String(Math.floor((sc % 3600) / 60)).padStart(2, "0");
-      const s = String(sc % 60).padStart(2, "0");
-      $("tmr").textContent = `${h}:${m}:${s}`;
-      const q = rm && rm.localParticipant ? rm.localParticipant.connectionQuality : "";
-      if (q) $("mQua").textContent = q === "excellent" ? "ÓTIMA" : q === "good" ? "BOA" : "OSCILANDO";
-    }, 1000);
-  } catch (e) {
-    $("btnConn").disabled = false;
-    er.textContent = "Erro: " + (e && e.message ? e.message : String(e));
-  }
+function initVu(el){el.innerHTML="";for(let i=0;i<24;i++){const s=document.createElement("div");s.className="seg";el.appendChild(s);}}
+initVu($("vuTx"));initVu($("vuRx"));
+function drawVu(el,lbl,an){if(!an)return;const buf=new Uint8Array(an.frequencyBinCount);an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const rms=Math.sqrt(sum/buf.length);const n=Math.min(24,Math.round(rms*65));const db=rms<0.002?-60:Math.max(-60,Math.round(20*Math.log10(rms)));lbl.textContent=db+" dB";const segs=el.children;for(let i=0;i<24;i++){segs[i].className="seg"+(i<n?(i<17?" g":i<21?" a":" r"):"");}}
+setInterval(()=>{drawVu($("vuTx"),$("txDb"),txAn);drawVu($("vuRx"),$("rxDb"),rxAn);},70);
+const urlCh=new URLSearchParams(location.search).get("ch");
+if(urlCh&&["1","2","3","4"].includes(urlCh))$("chSel").value=urlCh;
+$("btnConn").onclick=async()=>{
+  const ch=$("chSel").value,pin=$("pinIn").value.trim(),er=$("errTxt");
+  if(!pin){er.textContent="Digite o PIN de acesso da emissora.";return;}
+  $("btnConn").disabled=true;er.textContent="1/3 Validando PIN...";
+  try{
+    if(typeof LivekitClient==="undefined")throw new Error("Motor LiveKit ausente no servidor");
+    const res=await fetch("/token/reporter/"+ch+"?pin="+encodeURIComponent(pin));
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.detail||"PIN incorreto");
+    er.textContent="2/3 Abrindo microfone...";
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}});
+    const txSrc=ac.createMediaStreamSource(stream);txAn=ac.createAnalyser();txAn.fftSize=256;txSrc.connect(txAn);
+    er.textContent="3/3 Conectando ao estúdio...";
+    rm=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    rm.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==="audio"){const el=$("rxA");track.attach(el);el.volume=ret?$("rSl").value/100:0;if(track.mediaStream){const rxSrc=ac.createMediaStreamSource(track.mediaStream);rxAn=ac.createAnalyser();rxAn.fftSize=256;rxSrc.connect(rxAn);}}});
+    await rm.connect(data.url,data.token);
+    await rm.localParticipant.publishTrack(stream.getAudioTracks()[0],{audioPreset:LivekitClient.AudioPresets.musicHighQualityStereo,dtx:false});
+    if("wakeLock"in navigator){try{wakeLock=await navigator.wakeLock.request("screen");}catch(_){}}
+    $("loginBox").classList.add("hide");$("liveBox").classList.remove("hide");$("sub").textContent="Repórter 0"+ch+" · Ao Vivo";$("pill").classList.add("on");$("ptxt").textContent="AO VIVO";sc=0;
+    iv=setInterval(()=>{sc++;const h=String(Math.floor(sc/3600)).padStart(2,"0"),m=String(Math.floor((sc%3600)/60)).padStart(2,"0"),s=String(sc%60).padStart(2,"0");$("tmr").textContent=h+":"+m+":"+s;const q=rm&&rm.localParticipant?rm.localParticipant.connectionQuality:"";if(q)$("mQua").textContent=q==="excellent"?"ÓTIMA":q==="good"?"BOA":"OSCILANDO";},1000);
+  }catch(e){$("btnConn").disabled=false;er.textContent="Erro: "+(e&&e.message?e.message:String(e));}
 };
-
-$("bMut").onclick = async () => {
-  if (!rm) return;
-  mut = !mut;
-  await rm.localParticipant.setMicrophoneEnabled(!mut);
+$("bMut").onclick=async()=>{if(!rm)return;mut=!mut;await rm.localParticipant.setMicrophoneEnabled(!mut);$("bMut").className=mut?"btn red":"btn";$("bMut").textContent=mut?"MIC MUTADO":"MIC ABERTO";};
+$("bRet").onclick=()=>{ret=!ret;$("bRet").className=ret?"btn sec":"btn warn";$("bRet").textContent=ret?"RETORNO ON":"RETORNO OFF";$("rxA").volume=ret?$("rSl").value/100:0;};
+$("rSl").oninput=()=>{$("rPct").textContent=$("rSl").value+"%";if(ret)$("rxA").volume=$("rSl").value/100;};
+document.querySelectorAll(".mbtn").forEach(b=>{b.onclick=()=>{document.querySelectorAll(".mbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act");};});
+$("btnDisc").onclick=async()=>{if(iv)clearInterval(iv);if(rm)await rm.disconnect();if(wakeLock)try{await wakeLock.release();}catch(_){}location.reload();};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+</body>
+</html>
