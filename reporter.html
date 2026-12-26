@@ -1,8 +1,3 @@
----
-
-### Arquivo 2: `reporter.html` (Copie tudo desta caixa e salve no `reporter.html`)
-
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -246,3 +241,6 @@ $("bRet").onclick = () => {
   $("bRet").textContent = ret ? "RETORNO ON" : "RETORNO OFF";
   $("rxA").volume = ret ? $("rSl").value / 100 : 0;
 };
+
+$("rSl").oninput = () => {
+  $("rPct").textContent = $("rSl").value + "%";
