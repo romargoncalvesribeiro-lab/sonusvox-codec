@@ -86,7 +86,7 @@
     <div class="vu-box"><div class="vu-hdr"><span>RETORNO — RX</span><span id="rxDb">-60 dB</span></div><div id="vuRx" class="vu"></div></div>
     <div class="grid2"><button type="button" id="bMut" class="btn">MIC ABERTO</button><button type="button" id="bRet" class="btn warn">RETORNO ON</button></div>
     <div style="margin-top:12px"><div class="vu-hdr"><span>VOLUME DO RETORNO</span><span id="rPct">85%</span></div><input id="rSl" type="range" min="0" max="100" value="85" style="margin:0"></div>
-    <div style="margin-top:12px"><label>PERFIL DE ÁUDIO</label><div class="modes"><button type="button" class="mbtn" data-m="sport">SPORT</button><button type="button" class="mbtn act" data-m="voz">VOZ</button><button type="button" class="mbtn" data-m="musica">MÚSICA</button></div></div>
+    <div style="margin-top:12px"><label>PROCESSADOR DE ÁUDIO</label><div class="modes"><button type="button" class="mbtn" data-m="sport">SPORT</button><button type="button" class="mbtn act" data-m="voz">VOZ</button><button type="button" class="mbtn" data-m="musica">MÚSICA</button></div></div>
     <button type="button" id="btnDisc" class="btn red" style="margin-top:14px">DESCONECTAR · <span id="tmr">00:00:00</span></button>
   </div>
 </div>
@@ -95,11 +95,17 @@
 <script>/*SDK_AQUI*/</script>
 <script>
 const $ = id => document.getElementById(id);
-let rm = null, micTrack = null, mut = false, ret = true, sc = 0, iv = null, ac = null, txAn = null, rxAn = null, wakeLock = null;
+let rm = null, rawTrack = null, txTrack = null, mut = false, ret = true, sc = 0, iv = null, ac = null, txAn = null, rxAn = null, wakeLock = null, hpf = null, eqLow = null, eqMid = null, comp = null, makeup = null;
 function initVu(el){el.innerHTML="";for(let i=0;i<24;i++){const s=document.createElement("div");s.className="seg";el.appendChild(s);}}
 initVu($("vuTx"));initVu($("vuRx"));
 function drawVu(el,lbl,an){if(!an)return;const buf=new Uint8Array(an.frequencyBinCount);an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const rms=Math.sqrt(sum/buf.length);const n=Math.min(24,Math.round(rms*65));const db=rms<0.002?-60:Math.max(-60,Math.round(20*Math.log10(rms)));lbl.textContent=db+" dB";const segs=el.children;for(let i=0;i<24;i++){segs[i].className="seg"+(i<n?(i<17?" g":i<21?" a":" r"):"");}}
 setInterval(()=>{drawVu($("vuTx"),$("txDb"),txAn);drawVu($("vuRx"),$("rxDb"),rxAn);},70);
+function setDsp(m){
+  if(!hpf)return;
+  if(m==="sport"){hpf.frequency.value=160;eqLow.gain.value=-2;eqMid.frequency.value=2800;eqMid.gain.value=5;comp.threshold.value=-24;comp.ratio.value=6;makeup.gain.value=1.55;}
+  else if(m==="voz"){hpf.frequency.value=100;eqLow.gain.value=2.5;eqMid.frequency.value=3200;eqMid.gain.value=3.5;comp.threshold.value=-20;comp.ratio.value=4;makeup.gain.value=1.35;}
+  else{hpf.frequency.value=20;eqLow.gain.value=0;eqMid.frequency.value=3000;eqMid.gain.value=0;comp.threshold.value=0;comp.ratio.value=1;makeup.gain.value=1.0;}
+}
 const urlCh=new URLSearchParams(location.search).get("ch");
 if(urlCh&&["1","2","3","4"].includes(urlCh))$("chSel").value=urlCh;
 $("btnConn").onclick=async()=>{
@@ -111,27 +117,25 @@ $("btnConn").onclick=async()=>{
     const res=await fetch("/token/reporter/"+ch+"?pin="+encodeURIComponent(pin));
     const data=await res.json();
     if(!res.ok)throw new Error(data.detail||"PIN incorreto");
-    er.textContent="2/3 Abrindo microfone estúdio...";
-    ac=new(window.AudioContext||window.webkitAudioContext)();
+    er.textContent="2/3 Abrindo processador de áudio...";
+    ac=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000});
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}});
-    micTrack=stream.getAudioTracks()[0];
-    const txSrc=ac.createMediaStreamSource(stream);txAn=ac.createAnalyser();txAn.fftSize=256;txSrc.connect(txAn);
+    rawTrack=stream.getAudioTracks()[0];
+    const src=ac.createMediaStreamSource(stream);
+    hpf=ac.createBiquadFilter();hpf.type="highpass";
+    eqLow=ac.createBiquadFilter();eqLow.type="lowshelf";eqLow.frequency.value=180;
+    eqMid=ac.createBiquadFilter();eqMid.type="peaking";eqMid.Q.value=1.2;
+    comp=ac.createDynamicsCompressor();comp.knee.value=12;comp.attack.value=0.004;comp.release.value=0.12;
+    makeup=ac.createGain();
+    txAn=ac.createAnalyser();txAn.fftSize=256;
+    const dst=ac.createMediaStreamDestination();
+    src.connect(hpf);hpf.connect(eqLow);eqLow.connect(eqMid);eqMid.connect(comp);comp.connect(makeup);makeup.connect(txAn);makeup.connect(dst);
+    setDsp("voz");
+    txTrack=dst.stream.getAudioTracks()[0];
     er.textContent="3/3 Conectando ao estúdio...";
     rm=new LivekitClient.Room({adaptiveStream:false,dynacast:false});
     rm.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==="audio"){const el=$("rxA");track.attach(el);el.volume=ret?$("rSl").value/100:0;if(track.mediaStream){const rxSrc=ac.createMediaStreamSource(track.mediaStream);rxAn=ac.createAnalyser();rxAn.fftSize=256;rxSrc.connect(rxAn);}}});
     await rm.connect(data.url,data.token);
-    await rm.localParticipant.publishTrack(micTrack,{audioPreset:LivekitClient.AudioPresets.musicHighQualityStereo,dtx:false,red:true});
+    await rm.localParticipant.publishTrack(txTrack,{audioPreset:LivekitClient.AudioPresets.musicHighQualityStereo,dtx:false,red:true});
     if("wakeLock"in navigator){try{wakeLock=await navigator.wakeLock.request("screen");}catch(_){}}
     $("loginBox").classList.add("hide");$("liveBox").classList.remove("hide");$("sub").textContent="Repórter 0"+ch+" · Ao Vivo";$("pill").classList.add("on");$("ptxt").textContent="AO VIVO";sc=0;
-    iv=setInterval(()=>{sc++;const h=String(Math.floor(sc/3600)).padStart(2,"0"),m=String(Math.floor((sc%3600)/60)).padStart(2,"0"),s=String(sc%60).padStart(2,"0");$("tmr").textContent=h+":"+m+":"+s;const q=rm&&rm.localParticipant?rm.localParticipant.connectionQuality:"";if(q)$("mQua").textContent=q==="excellent"?"ÓTIMA":q==="good"?"BOA":"OSCILANDO";},1000);
-  }catch(e){$("btnConn").disabled=false;er.textContent="Erro: "+(e&&e.message?e.message:String(e));}
-};
-$("bMut").onclick=()=>{if(!micTrack)return;mut=!mut;micTrack.enabled=!mut;$("bMut").className=mut?"btn red":"btn";$("bMut").textContent=mut?"MIC MUTADO":"MIC ABERTO";};
-$("bRet").onclick=()=>{ret=!ret;$("bRet").className=ret?"btn sec":"btn warn";$("bRet").textContent=ret?"RETORNO ON":"RETORNO OFF";$("rxA").volume=ret?$("rSl").value/100:0;};
-$("rSl").oninput=()=>{$("rPct").textContent=$("rSl").value+"%";if(ret)$("rxA").volume=$("rSl").value/100;};
-document.querySelectorAll(".mbtn").forEach(b=>{b.onclick=()=>{document.querySelectorAll(".mbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act");};});
-$("btnDisc").onclick=async()=>{if(iv)clearInterval(iv);if(rm)await rm.disconnect();if(wakeLock)try{await wakeLock.release();}catch(_){}location.reload();};
-if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-</script>
-</body>
-</html>
