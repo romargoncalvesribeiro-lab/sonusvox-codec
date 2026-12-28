@@ -95,7 +95,7 @@
 <script>/*SDK_AQUI*/</script>
 <script>
 const $ = id => document.getElementById(id);
-let rm = null, rawTrack = null, txTrack = null, mut = false, ret = true, sc = 0, iv = null, ac = null, txAn = null, rxAn = null, wakeLock = null, hpf = null, eqLow = null, eqMid = null, comp = null, makeup = null;
+let rm=null,rawTrack=null,txTrack=null,mut=false,ret=true,sc=0,iv=null,ac=null,txAn=null,rxAn=null,wakeLock=null,hpf=null,eqLow=null,eqMid=null,comp=null,makeup=null;
 function initVu(el){el.innerHTML="";for(let i=0;i<24;i++){const s=document.createElement("div");s.className="seg";el.appendChild(s);}}
 initVu($("vuTx"));initVu($("vuRx"));
 function drawVu(el,lbl,an){if(!an)return;const buf=new Uint8Array(an.frequencyBinCount);an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}const rms=Math.sqrt(sum/buf.length);const n=Math.min(24,Math.round(rms*65));const db=rms<0.002?-60:Math.max(-60,Math.round(20*Math.log10(rms)));lbl.textContent=db+" dB";const segs=el.children;for(let i=0;i<24;i++){segs[i].className="seg"+(i<n?(i<17?" g":i<21?" a":" r"):"");}}
