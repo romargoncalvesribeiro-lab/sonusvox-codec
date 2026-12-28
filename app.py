@@ -112,7 +112,7 @@ async def token_reporter(canal: str, pin: str = ""):
         raise HTTPException(status_code=403, detail="Assinatura vencida")
     num = canal.zfill(2)
     sala = f"sonusvox-{row['slug']}"
-    return {"token": criar_jwt(f"reporter-{num}", f"Reporter {num}", sala), "url": LIVEKIT_URL, "sala": sala, "canal": num}
+    return {"token": criar_jwt(f"reporter-teste-{num}", f"Reporter {num}", sala), "url": LIVEKIT_URL, "sala": sala, "canal": num}
 ST = "\x3cstyle\x3ebody{background:#0b1118;color:#f1f5f9;font-family:system-ui;max-width:760px;margin:20px auto;padding:14px}.c{background:#131c26;border:1px solid #253445;border-radius:12px;padding:18px;margin-bottom:14px}input,button{padding:10px;border-radius:8px;border:1px solid #253445;background:#0b1118;color:#fff;font-size:14px}button{background:#10b981;color:#042218;font-weight:800;border:none;cursor:pointer}.b1{background:#38bdf8;color:#06131d}.b2{background:#ef4444;color:#fff}.box{background:#0b1118;border:1px solid #253445;border-radius:8px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #253445;text-align:left}\x3c/style\x3e"
 
 @app.get("/ativar")
