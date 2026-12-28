@@ -111,16 +111,16 @@ $("btnConn").onclick=async()=>{
     const res=await fetch("/token/reporter/"+ch+"?pin="+encodeURIComponent(pin));
     const data=await res.json();
     if(!res.ok)throw new Error(data.detail||"PIN incorreto");
-    er.textContent="2/3 Abrindo microfone...";
+    er.textContent="2/3 Abrindo microfone estúdio...";
     ac=new(window.AudioContext||window.webkitAudioContext)();
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}});
     micTrack=stream.getAudioTracks()[0];
     const txSrc=ac.createMediaStreamSource(stream);txAn=ac.createAnalyser();txAn.fftSize=256;txSrc.connect(txAn);
     er.textContent="3/3 Conectando ao estúdio...";
-    rm=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    rm=new LivekitClient.Room({adaptiveStream:false,dynacast:false});
     rm.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==="audio"){const el=$("rxA");track.attach(el);el.volume=ret?$("rSl").value/100:0;if(track.mediaStream){const rxSrc=ac.createMediaStreamSource(track.mediaStream);rxAn=ac.createAnalyser();rxAn.fftSize=256;rxSrc.connect(rxAn);}}});
     await rm.connect(data.url,data.token);
-    await rm.localParticipant.publishTrack(micTrack,{audioPreset:LivekitClient.AudioPresets.musicHighQualityStereo,dtx:false});
+    await rm.localParticipant.publishTrack(micTrack,{audioPreset:LivekitClient.AudioPresets.musicHighQualityStereo,dtx:false,red:true});
     if("wakeLock"in navigator){try{wakeLock=await navigator.wakeLock.request("screen");}catch(_){}}
     $("loginBox").classList.add("hide");$("liveBox").classList.remove("hide");$("sub").textContent="Repórter 0"+ch+" · Ao Vivo";$("pill").classList.add("on");$("ptxt").textContent="AO VIVO";sc=0;
     iv=setInterval(()=>{sc++;const h=String(Math.floor(sc/3600)).padStart(2,"0"),m=String(Math.floor((sc%3600)/60)).padStart(2,"0"),s=String(sc%60).padStart(2,"0");$("tmr").textContent=h+":"+m+":"+s;const q=rm&&rm.localParticipant?rm.localParticipant.connectionQuality:"";if(q)$("mQua").textContent=q==="excellent"?"ÓTIMA":q==="good"?"BOA":"OSCILANDO";},1000);
